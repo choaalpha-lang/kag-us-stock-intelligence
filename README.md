@@ -27,4 +27,12 @@ Momentum:
 
 
 ## Data refresh
-Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep market.js beside both pages. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. The demo does not verify split adjustments or award a Momentum score. Check the displayed dates before use.
+Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep experiment.js and market.js beside both pages. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
+
+## ทดลองโมเดลในเครื่อง
+
+รันด้วย llama-cpp-python 0.3.38 และ [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) ด้วยคำสั่ง `python benchmark.py /path/to/qwen2.5-0.5b-instruct-q4_k_m.gguf` จากโฟลเดอร์นี้ การรันจะเขียน experiment.js ใหม่ตาม market.js ณ เวลารัน ส่วนการอัปเดตราคารายวันไม่เปลี่ยนผลทดลองเก่า
+
+ไฟล์โมเดล SHA256 `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db`
+
+แต่ละคำถามเลือกฟิลด์ตามรายการที่กำหนดไว้ ทั้งสองรอบใช้คำถามเดียวกัน อุณหภูมิ 0 และจำกัดคำตอบ YES/NO รอบสองเพิ่มสูตรและผลลัพธ์ ใช้ค่าคำนวณตรวจคำตอบ ตัวเลขใน experiment.js เรียงตามเฉลย คำตอบรอบแรก คำตอบรอบสอง ข้อมูลตั้งต้น และสูตร การทดลองเล็กนี้วัดผลของการเพิ่มบริบทให้โมเดลเดียว ไม่ได้ประเมินการค้นเอกสาร การสร้างกราฟ หรือผลตอบแทนการลงทุน

@@ -20,7 +20,7 @@ main{background:#10242ef5;border:1px solid #34515b;border-radius:24px;padding:cl
 <main id="card" aria-live="polite"></main>
 <footer><a href="compare.html">เทียบหุ้น 5 ตัว</a><a href="screen.html">ประเมินเองแบบเต็ม</a><button id="reset">เริ่มใหม่ ↺</button></footer>
 <footer><p>เปรียบเทียบไตรมาสเดียวกันปีก่อน • ราคาปิดตามวันที่แสดง • กรณีศึกษาเพื่อเรียนรู้ ยังไม่ผ่านการทดสอบย้อนหลังและไม่ใช่คำแนะนำซื้อขาย</p></footer>
-<script src="market.js"></script><script>
+<script src="experiment.js"></script><script src="market.js"></script><script>
 
 const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple']
 const checks=['รายได้จาก Cloud จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน']
@@ -31,6 +31,48 @@ function price(j){
 function refs(j){return data[j][5].map(([form,d,u])=>'<a target="_blank" rel="noreferrer" href="'+u+'">SEC '+form+' · '+d+' ↗</a>').join('<br>')}
 let i=2,stage=0,risk=1
 const pct=x=>(x>0?'+':'')+x.toFixed(1)+'%', num=x=>x.toFixed(2)
+function evaluation(t){
+ const [period,date,trials]=experiment[t], all=Object.values(experiment).flatMap(r=>r[2])
+ const correct=k=>all.filter(r=>r[0]===r[k]).length
+ const labels=['FCF เป็นบวกไหม','ราคาปิดสูงกว่า MA50 ไหม','FCF เพิ่มจากปีก่อนไหม']
+ const answer=x=>x?'ใช่':'ไม่'
+ return '<details class="example"><summary><b>ผลทดลอง AI จริง · '+all.length+' คำถาม</b><br>ให้ตัวเลข ถูก '+correct(1)+' ข้อ · เพิ่มสูตร ถูก '+correct(2)+' ข้อ</summary><p>Qwen2.5 0.5B ตอบคำถามภาษาอังกฤษ 3 ข้อต่อหุ้น 5 ตัว รอบแรกเลือกข้อมูลตามคำถาม รอบสองเพิ่มสูตรพร้อมผลคำนวณ บังคับตอบ YES หรือ NO แล้วตรวจด้วยสูตรแยกต่างหาก</p><p>รอบสองตอบ YES ทุกข้อ จึงยังสรุปไม่ได้ว่า KAG หรือ RAG ดีกว่า การทดลองนี้วัดการอ่านตัวเลขของโมเดลเดียว ไม่มีระบบค้นเอกสารหรือฐานกราฟเต็มรูปแบบ</p><b>'+t+' · งบ '+period+' · ราคา '+date+'</b>'+trials.map(([truth,x,y,raw,edge],k)=>'<p>'+labels[k]+'<br>ตัวเลข '+answer(x)+' · เพิ่มสูตร '+answer(y)+' · <b>เฉลย '+answer(truth)+'</b></p><div class="note">'+raw+'<br>'+edge+'</div>').join('')+'<p>ผลบันทึก ณ วันทดลอง แยกจากราคาที่อัปเดตทุกวัน</p></details>'
+}
+function scan(j){
+ const [t,,, [a,b],[date,c,,m],,fin,extra]=data[j]
+ const [years,flows,[ni,cfo],[start,end],[prev,eps]]=fin||[[],[],[],[],[]]
+ const [m150,m200,old,wd,wc,w30,wOld,rs]=extra
+ const growth=(b[1]/a[1]-1)*100, ratio=cfo/ni, eg=(eps/prev-1)*100, cg=(Math.cbrt(end/start)-1)*100
+ const pos=flows.filter(x=>x>0).length
+ const spread=rs?100*(c/rs[1]-rs[3]/rs[2]):null
+ const test=(x,y)=>num(x)+' เทียบ '+num(y)
+ const rules=[
+ ['Q01','ROIC เฉลี่ย 5 ปี ≥ 15%',null,'ต้องตรวจเงินลงทุนและภาษี',3],
+ ['Q02','FCF บวกครบ 5 ปี',fin?pos===5:null,years.length?years[0].slice(0,4)+'–'+years[4].slice(0,4)+' • '+flows.map(num).join(', '):'',3],
+ ['Q03','หนี้สุทธิ / EBITDA ≤ 2',null,'ยังไม่ยืนยันองค์ประกอบหนี้',2],
+ ['Q04','CFO / กำไร 4 ไตรมาส ≥ 0.9',ni>0?ratio>=.9:null,ni>0?num(cfo)+' ÷ '+num(ni)+' = '+num(ratio):'',2],
+ ['G01','รายได้โต ≥ 10%',growth>=10,pct(growth),3],
+ ['G02','EPS เจือจางโต ≥ 10%',prev>0&&eps!=null?eg>=10:null,prev>0?prev+' → '+eps+' USD':'ไม่มี EPS รายไตรมาสที่เทียบได้',3],
+ ['G03','รายได้โตเฉลี่ย 3 ปี ≥ 10%',start>0?cg>=10:null,start>0?num(start)+' → '+num(end)+' • '+pct(cg):'',2],
+ ['G04','PEG ย้อนหลัง ≤ 2',null,'ต้องยืนยัน EPS ย้อนหลังและฐานเติบโต',2],
+ ['M01','ราคาปิด > MA50',c>m,test(c,m),2],
+ ['M02','MA50 > MA150',m>m150,test(m,m150),1],
+ ['M03','MA150 > MA200',m150>m200,test(m150,m200),1],
+ ['M04','MA200 สูงกว่า 20 วันก่อน',m200>old,test(m200,old),1],
+ ['M05','ปิดสัปดาห์ > ค่าเฉลี่ย 30 สัปดาห์',wc>w30,wd+' • '+test(wc,w30),2],
+ ['M06','ค่าเฉลี่ย 30 สัปดาห์สูงกว่า 4 สัปดาห์ก่อน',w30>wOld,test(w30,wOld),1],
+ ['M07','ผลตอบแทน 6 เดือน > S&P 500',rs?spread>0:null,rs?rs[0]+' ถึง '+date+' ต่าง '+num(spread)+' จุด %':'รอข้อมูลดัชนีวันเดียวกัน',2]]
+ const critical=['Q01','Q02','Q03','G01','G03','G04','M01','M05','M07']
+ const blocks=rules.filter(r=>critical.includes(r[0])&&r[2]===false).map(r=>r[0])
+ const html=['Quality','Growth','Momentum'].map(name=>{
+ const subset=rules.filter(r=>r[0][0]===name[0])
+ const sum=v=>subset.reduce((s,r)=>s+(r[2]===v?r[4]:0),0)
+ const missing=sum(null),points=sum(true)
+ return '<details><summary><b>'+name+'　'+points+(missing?'–'+(points+missing):'')+'/10</b> · ครอบคลุม '+(100-missing*10)+'%</summary>'+subset.map(([id,label,pass,value,weight])=>'<p>'+id+(critical.includes(id)?' ★ ':' ')+label+' ('+weight+')<br><b class="'+(pass?'':'warn')+'">'+(pass==null?'รอข้อมูล':pass?'ผ่าน':'ไม่ผ่าน')+'</b> · '+value+'</p>').join('')+'</details>'
+ }).join('')
+ return {html,count:rules.filter(r=>r[2]!=null).length,blocks}
+}
+
 function render(){
  const [t,date,url,[a,b]]=data[i],f=r=>r[3]-r[4],rev=pct(100*(b[1]/a[1]-1)),fc=f(b)-f(a)
  const row=(label,v,c='')=>'<div class="line">'+label+'<strong class="'+c+'">'+v+'</strong></div>'
@@ -58,18 +100,18 @@ function render(){
  '<small>RAG vs KAG　/　หลักฐานชุดเดียวกัน</small>'+
  '<div class="example"><b>RAG · ตัวอย่างสรุปข้อมูล</b><p>ไตรมาสนี้มีเงินสดจากธุรกิจ '+num(b[3])+' พันล้านดอลลาร์ ลงทุน '+num(b[4])+' พันล้านดอลลาร์ ราคาปิดวันที่ '+data[i][4][0]+' '+(trend?'สูงกว่า':'ไม่เกิน')+'ค่าเฉลี่ย 50 วัน</p></div>'+
  '<div class="example accent"><b>KAG · เชื่อมตัวเลขกับคำถาม</b><p>'+insight+' เทียบปีก่อนเงินสดอิสระ'+delta(fc)+' พันล้านดอลลาร์</p><strong>'+(trend?'ราคายืนเหนือ MA50':'ราคายังไม่ผ่านเกณฑ์ MA50')+(f(b)<0?' ขณะที่ FCF ติดลบ':' และ FCF ไม่ติดลบ')+'</strong></div>'+
- '<p class="note">ตัวอย่างสร้างจากสูตรและข้อความที่กำหนดไว้ ไม่ได้รัน AI สองระบบแข่งกัน RAG ที่เพิ่มเครื่องมือคำนวณก็ทำได้</p>'+
+ '<p class="note">สองข้อความด้านบนสร้างด้วยสูตร ลองเปิดผลทดสอบโมเดลจริงด้านล่าง</p>'+evaluation(t)+
  next('แตะดูกราฟและเหตุผลของ KAG')+price(i)+source
  }
  if(stage===1){
- const rule=(id,pass,value)=>'<div class="line">'+id+'<b class="'+(pass?'':'warn')+'">'+value+' · '+(pass?'ผ่าน':'ไม่ผ่าน')+'</b></div>'
+ const audit=scan(i)
  card.innerHTML=title+'<h2>ตัวเลขเชื่อมกันอย่างไร?</h2><p class="note">แตะกล่องเพื่อดูที่มา • งบหน่วยพันล้าน USD</p>'+
  '<div class="graph">'+node(0)+'<span class="edge">↓ เทียบกับเงินที่รับและจ่ายจริง</span><div class="pair">'+node(1)+' − '+node(2)+'</div><span class="edge">↓ หักเงินลงทุน</span>'+node(3)+'<div class="pair market">'+node(4)+' → '+node(5)+'</div></div>'+
  '<div class="example accent" id="trace" aria-live="polite">'+graph[3][2]+'</div>'+source+
- '<h2>ผลตรวจจากหลักฐานจริง</h2>'+rule('G01 · รายได้โต ≥ 10%',growth>=10,rev)+rule('M01 · ปิดเหนือ MA50',trend,'$'+num(close))+
- '<p>Quality · ยังขาด ROIC และประวัติ FCF 5 ปี รวมถึงหนี้และคุณภาพกำไร</p><p>Growth · ต้องตรวจ EPS การเติบโต 3 ปี และความเหมาะสมของราคา</p><p>Momentum · ต้องตรวจแนวโน้มระยะยาวและความแข็งแกร่งเทียบตลาด</p>'+
+ '<h2>ผลตรวจจากหลักฐานจริง</h2><p class="note">แตะแต่ละด้านเพื่อดูกฎ ★ ต้องผ่าน ตัวเลขในวงเล็บคือน้ำหนัก ช่วงคะแนนรวมกรณีข้อมูลที่ขาดผ่านทั้งหมด</p>'+audit.html+'<p class="note">งบหน่วยพันล้าน USD • ราคาปิดตาม Stock Analysis ยังไม่ได้ยืนยันการปรับแตกหุ้นทุกช่วง • <a href="https://fred.stlouisfed.org/series/SP500">S&amp;P 500</a></p>'+
+
  '<details open><summary>ลองท้าทายข้อสรุป 4 มุม</summary><p><b>Bull</b> · '+checks[i]+'</p><p><b>Bear</b> · ถ้ารายได้ชะลอ บริษัทลดการลงทุนได้เร็วแค่ไหน?</p><p><b>Auditor</b> · กำไรสุทธิ '+num(b[2])+' เทียบกับ CFO '+num(b[3])+' พันล้าน USD ส่วนต่างมาจากรายการใด?</p><p><b>Risk</b> · เงินสดสำรองพอชำระหนี้ที่จะครบกำหนดหรือไม่?</p></details>'+
- '<div class="example"><small>DECISION</small><h2 class="warn">รอหลักฐาน'+(growth<10||!trend?' • มีข้อบังคับไม่ผ่าน':'')+'</h2>ตรวจได้ 2 จาก 15 กฎ จึงยังไม่ให้คะแนนรวมแต่ละด้าน ต้องผ่านข้อบังคับ ได้อย่างน้อย 7/10 และมีหลักฐานครอบคลุมตามน้ำหนักอย่างน้อย 90% ทุกด้าน<p>ยังไม่ยืนยันทั้ง 5 ความเสี่ยง ได้แก่ บัญชี การเปลี่ยนกำไรเป็นเงินสด สภาพคล่อง การเพิ่มหุ้น และธรรมาภิบาล จึงยังไม่ผ่าน แม้บางกฎได้คะแนนเต็ม</p>FCF ไตรมาสเดียวใช้ตั้งคำถาม ยังสรุปคุณภาพระยะยาวไม่ได้</div>'+
+ '<div class="example"><small>DECISION</small><h2 class="warn">'+(audit.blocks.length?'ไม่ผ่านข้อบังคับ '+audit.blocks.join(', '):'รอหลักฐาน')+'</h2>ตรวจได้ ' +audit.count+' จาก 15 กฎ คะแนนที่ขาดข้อมูลแสดงเป็นช่วง ต้องผ่านข้อบังคับ ได้อย่างน้อย 7/10 และมีหลักฐานครอบคลุมตามน้ำหนักอย่างน้อย 90% ทุกด้าน<p>ยังไม่ยืนยันทั้ง 5 ความเสี่ยง ได้แก่ บัญชี การเปลี่ยนกำไรเป็นเงินสด สภาพคล่อง การเพิ่มหุ้น และธรรมาภิบาล จึงยังไม่ผ่าน แม้บางกฎได้คะแนนเต็ม</p>FCF ไตรมาสเดียวใช้ตั้งคำถาม ยังสรุปคุณภาพระยะยาวไม่ได้</div>'+
  next('ลองเปลี่ยนความเสี่ยงในกรณีสมมติ')+'<button onclick="stage=0;render();window.scrollTo(0,0)">← กลับไปเทียบ RAG กับ KAG</button>'
  card.querySelectorAll('.node').forEach(el=>el.onclick=()=>{
   card.querySelectorAll('.node').forEach(n=>n.setAttribute('aria-pressed',n===el))

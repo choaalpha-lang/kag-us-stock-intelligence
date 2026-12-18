@@ -32,14 +32,14 @@ data.forEach(([t,d,url,[a,b]],i)=>{
 function draw(){
  sales.className=sort?'':'active';cash.className=sort?'active':''
  list.innerHTML='<div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;text-align:right;color:#adbdcd"><span></span><span>รายได้</span><span>FCF</span></div>'
- data.map((_,i)=>i).sort((i,j)=>data[j][6][sort]-data[i][6][sort]).forEach((i,k)=>{
- const [t,,,,,,rates]=data[i],el=document.createElement('button')
+ data.map((_,i)=>i).sort((i,j)=>data[j][8][sort]-data[i][8][sort]).forEach((i,k)=>{
+ const [t,,,,,,,,rates]=data[i],el=document.createElement('button')
  el.className='row '+(i===selected?'active':'')
  el.innerHTML='<span>0'+(k+1)+'　'+t+'</span>'+rates.map((n,k)=>'<span class="'+(n<0?'down':'up')+'">'+(k?fmt(n):pct(n))+'<i style="width:'+Math.min(100,Math.abs(n))+'%"></i></span>').join('')
  el.onclick=()=>{selected=i;draw();if(innerWidth<=850)detail.scrollIntoView()}
  list.append(el)
  })
- const [t,d,url,[a,b],,,rates]=data[selected]
+ const [t,d,url,[a,b],,,,,rates]=data[selected]
  detail.innerHTML='<small>02 / EVIDENCE　→　INSIGHT</small><h2>'+names[selected]+' · '+t+'</h2>'+price(selected)+'สิ้นไตรมาส '+b[0]+' · พันล้าน USD<table><tr><th>รายการ</th><th>ปีก่อน</th><th>งวดนี้</th></tr>'+['รายได้','กำไรสุทธิ','เงินสดดำเนินงาน','เงินลงทุน','FCF'].map((s,i)=>'<tr><td>'+s+'</td><td>'+fmt(a[i+1])+'</td><td>'+fmt(b[i+1])+'</td></tr>').join('')+'</table><p>CFO เปลี่ยนไป '+fmt(b[3]-a[3])+' ขณะที่เงินลงทุนเปลี่ยนไป '+fmt(b[4]-a[4])+' ทำให้ FCF เปลี่ยนไป <b>'+fmt(b[5]-a[5])+'</b> พันล้าน USD</p><a target="_blank" rel="noreferrer" href="'+url+'">SEC · '+d+' ↗</a><p><strong>คำถามท้าทาย</strong><br>'+checks[selected]+'</p><small>03 / WHAT IF</small><br>จำลองเงินลงทุนเปลี่ยน <b id=delta></b> โดย CFO คงเดิม<input aria-label="ปรับเงินลงทุน" type=range min=-30 max=30 value=0 id=range><div id=result></div>'
  range.oninput=()=>{delta.textContent=pct(+range.value);result.textContent='FCF จำลอง '+fmt(b[3]-b[4]*(1+range.value/100))+' พันล้าน USD • ไม่ใช่ประมาณการ'}
  range.oninput()
