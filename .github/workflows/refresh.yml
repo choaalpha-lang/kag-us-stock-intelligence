@@ -1,0 +1,22 @@
+name: Refresh public market data
+on:
+  schedule:
+    - cron: '25 0 * * 2-6'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 refresh.py
+      - run: |
+          git add market.js
+          git diff --cached --quiet && exit 0
+          git -c user.name=KAG -c user.email=kag@example.invalid commit -m "Refresh SEC and closing data"
+          git push
+      - run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
