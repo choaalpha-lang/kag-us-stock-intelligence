@@ -4,7 +4,7 @@
 
 เลือกหุ้น → เปิดดูเงินสดที่เหลือ → ลองเปลี่ยนความเสี่ยงในตัวอย่างสมมติ คะแนน 9 ทั้งสามด้านใช้สอนกฎเท่านั้น เปิด compare.html เพื่อเปรียบเทียบงบทั้งห้าบริษัท
 
-เปิด index.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN และ AAPL จาก SEC 10-K FY2025 เทียบ FY2024 พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
+เปิด index.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN และ AAPL จาก SEC 10-Q และ 10-K รายไตรมาส พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
 
 เปิด screen.html ในเบราว์เซอร์เพื่อคัดกรองหุ้นสหรัฐทีละบริษัท ใช้งานออฟไลน์ได้ กรอกข้อมูลจาก SEC งบการเงิน และข้อมูลตลาดที่ตรวจสอบเอง พร้อม URL และวันที่เผยแพร่ ห้ามใส่ข้อมูลส่วนบุคคล ลิงก์ที่มี token หรือข้อมูลพอร์ต แอปไม่จัดเก็บหรือส่งข้อมูลที่กรอก เบราว์เซอร์อาจจำข้อมูลแบบฟอร์มได้
 
@@ -25,3 +25,6 @@ Momentum:
 - No VCP, stage label, pivot or breakout score without independently sourced actual data and transparent interpretation. The momentum rules are a trend proxy, not an official Minervini or Weinstein template.
 
 
+
+## Data refresh
+Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep market.js beside both pages. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. The demo does not verify split adjustments or award a Momentum score. Check the displayed dates before use.

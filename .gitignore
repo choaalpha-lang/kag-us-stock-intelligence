@@ -4,3 +4,6 @@
 !screen.html
 !README.md
 !.gitignore
+
+!market.js
+!refresh.py
