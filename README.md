@@ -2,7 +2,7 @@
  
 **[ดาวน์โหลดเดโม ZIP](https://github.com/choaalpha-lang/kag-us-stock-intelligence/archive/refs/heads/main.zip)** แล้วแตกไฟล์และเปิด `index.html` ในเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรมเพิ่ม
 
-ลองสลับจากรายได้เป็น FCF แล้วเลือก META กับ GOOGL เพื่อดูว่าเงินลงทุนเปลี่ยนอันดับอย่างไร เลื่อนแถบ What If เพื่อทดสอบสมมติฐาน จากนั้นคลิก “ลองประเมินหุ้นเอง” เพื่อใช้เกณฑ์ KAG
+เลือกหุ้น → เปิดดูเงินสดที่เหลือ → ลองเปลี่ยนความเสี่ยงในตัวอย่างสมมติ คะแนน 9 ทั้งสามด้านใช้สอนกฎเท่านั้น เปิด compare.html เพื่อเปรียบเทียบงบทั้งห้าบริษัท
 
 เปิด index.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN และ AAPL จาก SEC 10-K FY2025 เทียบ FY2024 พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
 

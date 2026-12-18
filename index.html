@@ -1,43 +1,47 @@
-<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>KAG • Follow the cash</title>
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ลอง KAG • หุ้นรายได้โต ผ่านเลยไหม?</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:24px 5%;max-width:1300px;background:#0b1118;color:#edf5fa;font:16px/1.6 system-ui}nav,header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{border-bottom:1px solid #32414b;padding-bottom:16px}b,a,small,.up{color:#8cf5bf}a{text-underline-offset:5px}h1{font-size:clamp(32px,5vw,64px);line-height:1.22;margin:16px 0;letter-spacing:-1px}p,footer{color:#b0bfce}main{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin:24px 0}article,section{background:#121e2a;border:1px solid #283745;border-radius:20px;padding:22px}button{color:inherit;background:transparent;border:1px solid #344555;border-radius:10px;padding:9px;font:inherit;cursor:pointer}button:hover,button.active{border-color:#8cf5bf;background:#193734}button.active{color:#8cf5bf}button.row{width:100%;display:grid;grid-template-columns:1.4fr 1fr 1fr;text-align:right;align-items:center;margin:10px 0;padding:14px 10px;font-variant-numeric:tabular-nums}.row span:first-child{text-align:left}i{display:block;height:4px;margin:6px 0 0 auto;background:currentColor;border-radius:5px}.down{color:#ffab89}small{letter-spacing:2px;font:bold 12px monospace}h2{margin:8px 0}td,th{text-align:right;padding:6px 0;border-bottom:1px solid #304254}td:first-child,th:first-child{text-align:left}table{width:100%;font-variant-numeric:tabular-nums}strong{color:#ffcd85}footer{font-size:14px}input{width:100%;accent-color:#8cf5bf}@media(max-width:850px){main{grid-template-columns:1fr}article,section{padding:15px}body{padding:16px}}
+*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:790px;background:radial-gradient(ellipse at top right,#12433e,transparent 55%),#08161d;color:#f3f7f7;font:17px/1.55 system-ui;min-height:100vh}
+nav,footer,.line,.chips{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav{padding:8px 0 20px}b,a,small{color:#89efc7}a{text-underline-offset:4px}small{font: bold 13px monospace;letter-spacing:1px}
+h1{font-size:clamp(29px,5vw,44px);line-height:1.3;margin:12px 0}h2,p{margin:10px 0}p,footer{color:#c1d0d5}
+button{font:inherit;font-weight:600;background:#102830;color:white;border:1px solid #37525a;border-radius:12px;min-height:46px;padding:9px 15px;cursor:pointer}
+button:hover,button:focus-visible{outline:2px solid #aaf9d7}button[aria-pressed=true],.go{background:#9df4c9;color:#082d24}
+.chips button{flex:1;padding:6px 3px;font-size:15px}
+main{background:#10242ef5;border:1px solid #34515b;border-radius:24px;padding:clamp(16px,4vw,32px);margin:18px 0}
+.line{padding:10px 0;border-bottom:1px solid #304650}strong{font-size:23px;font-variant-numeric:tabular-nums}
+.warn{color:#ffbe8a}.go{display:block;width:100%;margin-top:20px}footer{font-size:14px}summary{cursor:pointer;margin:14px 0}details{font-size:15px;color:#c1d0d5}
+@media(max-width:480px){body{padding:14px;font-size:16px}.chips{gap:4px}.chips button{font-size:13px}nav{padding-bottom:10px}}
 </style>
-<nav><b>◈ KAG / STOCK INTELLIGENCE</b><a href="screen.html">ลองประเมินหุ้นเอง ↗</a></nav>
-<p>US EQUITIES　/　FY 2025　/　SEC 10-K</p>
-<h1>รายได้โตทั้ง 5 บริษัท<br><b>แต่เงินสดเหลือเพิ่มแค่ 1</b></h1>
-<p>ลองเรียงตามรายได้ แล้วเปลี่ยนเป็นกระแสเงินสดอิสระ (FCF) ดูว่าใครขึ้นมาเป็นอันดับหนึ่งหลังหักเงินลงทุน</p>
-<main><section><small>01 / RESEARCH SHORTLIST</small><h2>5 บริษัทเทคโนโลยีสหรัฐ</h2>
-<header><button id=sales>รายได้ YoY ↓</button><button id=cash>FCF YoY ↓</button></header>
-<p>เลือกบริษัทเพื่อดูที่มาของตัวเลข</p><div id=list></div>
-<p>แท่งแสดงขนาดการเปลี่ยนแปลง เทียบสเกล 100% สีส้มหมายถึงลดลง</p>
-<strong>ทั้ง 5 ชื่อยังรอตรวจหลักฐาน</strong><p>เลือกกรณีศึกษามาเปรียบเทียบ ยังไม่มีผลประเมินครบทั้ง Quality, Growth, Momentum และความเสี่ยงอิสระ 5 ด้าน</p></section>
-<article id=detail aria-live=polite></article></main>
-<footer>ข้อมูลย้อนหลังจาก SEC Company Facts • ปีบัญชี 2025 เทียบ 2024 วันสิ้นปีต่างกัน • FCF = CFO − เงินสดที่จ่ายลงทุนในสินทรัพย์ ใช้ยอดซื้อก่อนหักเงินขายสินทรัพย์ จึงอาจต่างจาก FCF ที่บริษัทประกาศ ข้อมูลปัดเศษหลังคำนวณ • ไม่มีราคาสดหรือคำสั่งซื้อขาย • ยังไม่ได้ทดสอบย้อนหลัง</footer>
+<nav><b>◈ KAG Stock Intelligence</b><small>DEMO</small></nav>
+<div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
+<div class="chips" id="stocks" style="margin-top:10px"></div>
+<main id="card" aria-live="polite"></main>
+<footer><a href="compare.html">เทียบหุ้น 5 ตัว</a><a href="screen.html">ประเมินเองแบบเต็ม</a><button id="reset">เริ่มใหม่ ↺</button></footer>
+<footer><p>ข้อมูลย้อนหลัง FY2025 เทียบ FY2024 • กรณีศึกษาเพื่อเรียนรู้ ยังไม่ผ่านการทดสอบย้อนหลังและไม่ใช่คำแนะนำซื้อขาย</p></footer>
 <script>
 const data=[["MSFT", "2025-07-30", "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/0000950170-25-100235-index.html", [["2024-06-30", 245.122, 88.136, 118.548, 44.477], ["2025-06-30", 281.724, 101.832, 136.162, 64.551]]], ["GOOGL", "2026-02-05", "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/0001652044-26-000018-index.html", [["2024-12-31", 350.018, 100.118, 125.299, 52.535], ["2025-12-31", 402.836, 132.17, 164.713, 91.447]]], ["META", "2026-01-29", "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/0001628280-26-003942-index.html", [["2024-12-31", 164.501, 62.36, 91.328, 37.256], ["2025-12-31", 200.966, 60.458, 115.8, 69.691]]], ["AMZN", "2026-02-06", "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/0001018724-26-000004-index.html", [["2024-12-31", 637.959, 59.248, 115.877, 82.999], ["2025-12-31", 716.924, 77.67, 139.514, 131.819]]], ["AAPL", "2025-10-31", "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.html", [["2024-09-28", 391.035, 93.736, 118.254, 9.447], ["2025-09-27", 416.161, 112.01, 111.482, 12.715]]]]
 const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple']
 const checks=['รายได้จาก Cloud จะสร้างเงินสดได้ทันค่าโครงสร้างพื้นฐานที่เพิ่มขึ้นเมื่อไร','CFO เพิ่มเกือบเท่าเงินลงทุนที่เพิ่มขึ้น หากลงทุนต่อเนื่อง FCF จะยังโตได้หรือไม่','รายได้โตเร็วที่สุดในกลุ่ม แต่กำไรสุทธิลดลง มีรายการภาษีครั้งเดียวกระทบเท่าไร','ถ้าเงินลงทุนยังสูง เงินสดจาก AWS และธุรกิจค้าปลีกจะรองรับได้อีกเท่าไร','ทำไมกำไรสุทธิเพิ่มแต่ CFO ลดลง ตรวจภาษีจ่ายและเงินทุนหมุนเวียนในงบเงินสด']
-let selected=2,sort=0
-const fmt=n=>n.toFixed(2),pct=n=>(n>0?'+':'')+n.toFixed(1)+'%'
-data.forEach(([t,d,url,[a,b]],i)=>{
- for(const r of [a,b])r.push(r[3]-r[4])
- data[i].push([1,5].map(k=>100*(b[k]/a[k]-1)))
-})
-function draw(){
- sales.className=sort?'':'active';cash.className=sort?'active':''
- list.innerHTML='<div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;text-align:right;color:#adbdcd"><span></span><span>รายได้</span><span>FCF</span></div>'
- data.map((_,i)=>i).sort((i,j)=>data[j][4][sort]-data[i][4][sort]).forEach((i,k)=>{
- const [t,,,,rates]=data[i],el=document.createElement('button')
- el.className='row '+(i===selected?'active':'')
- el.innerHTML='<span>0'+(k+1)+'　'+t+'</span>'+rates.map(n=>'<span class="'+(n<0?'down':'up')+'">'+pct(n)+'<i style="width:'+Math.abs(n)+'%"></i></span>').join('')
- el.onclick=()=>{selected=i;draw();if(innerWidth<=850)detail.scrollIntoView()}
- list.append(el)
- })
- const [t,d,url,[a,b],rates]=data[selected]
- detail.innerHTML='<small>02 / EVIDENCE　→　INSIGHT</small><h2>'+names[selected]+' · '+t+'</h2>สิ้นปี '+b[0]+' · พันล้าน USD<table><tr><th>รายการ</th><th>FY24</th><th>FY25</th></tr>'+['รายได้','กำไรสุทธิ','เงินสดดำเนินงาน','เงินลงทุน','FCF'].map((s,i)=>'<tr><td>'+s+'</td><td>'+fmt(a[i+1])+'</td><td>'+fmt(b[i+1])+'</td></tr>').join('')+'</table><p>CFO เปลี่ยนไป '+fmt(b[3]-a[3])+' ขณะที่เงินลงทุนเพิ่ม '+fmt(b[4]-a[4])+' ทำให้ FCF เปลี่ยนไป <b>'+fmt(b[5]-a[5])+'</b> พันล้าน USD</p><a target="_blank" rel="noreferrer" href="'+url+'">SEC 10-K · '+d+' ↗</a><p><strong>คำถามท้าทาย</strong><br>'+checks[selected]+'</p><small>03 / WHAT IF</small><br>จำลองเงินลงทุนเปลี่ยน <b id=delta></b> โดย CFO คงเดิม<input aria-label="ปรับเงินลงทุน" type=range min=-30 max=30 value=0 id=range><div id=result></div>'
- range.oninput=()=>{delta.textContent=pct(+range.value);result.textContent='FCF จำลอง '+fmt(b[3]-b[4]*(1+range.value/100))+' พันล้าน USD • ไม่ใช่ประมาณการ'}
- range.oninput()
+let i=2,stage=0,risk=1
+const pct=x=>(x>0?'+':'')+x.toFixed(1)+'%', num=x=>x.toFixed(2)
+function render(){
+ const [t,date,url,[a,b]]=data[i],f=r=>r[3]-r[4],rev=pct(100*(b[1]/a[1]-1)),fc=100*(f(b)/f(a)-1)
+ const row=(label,v,c='')=>'<div class="line">'+label+'<strong class="'+c+'">'+v+'</strong></div>'
+ const next=label=>'<button class="go" onclick="advance()">'+label+' →</button>'
+ const source='<details><summary>ดูวิธีคิดและงบ SEC</summary>ปีบัญชีสิ้นสุด '+a[0]+' และ '+b[0]+' ตามลำดับ หน่วยพันล้านดอลลาร์<br>รายได้ '+num(a[1])+' → '+num(b[1])+'<br>เงินสดจากธุรกิจ '+num(a[3])+' → '+num(b[3])+'<br>เงินซื้อสินทรัพย์ '+num(a[4])+' → '+num(b[4])+'<br>เงินสดอิสระ (FCF) = เงินสดจากธุรกิจ − เงินซื้อสินทรัพย์ ก่อนหักเงินขายสินทรัพย์<br>FCF '+num(f(a))+' → '+num(f(b))+'<br><a href="'+url+'" target="_blank" rel="noreferrer">SEC 10-K · '+date+' ↗</a></details>'
+ stocks.hidden=false
+ stocks.style.display=stage===2?'none':'flex'
+ intro.textContent=stage===2?'บททดลองแยกจากข้อมูลงบจริง':'เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG'
+ stocks.innerHTML=data.map(([s],j)=>'<button aria-pressed="'+(i===j)+'" onclick="i='+j+';stage=0;render()">'+s+'</button>').join('')
+ const title='<small>0'+(stage+1)+' / 03　'+(stage===2?'SIMULATION':names[i]+' · FY2025')+'</small>'
+ if(stage===0)card.innerHTML=title+'<h1>'+t+' รายได้โต <b>'+rev+'</b><br>ผ่าน KAG เลยไหม?</h1><p>ก่อนตัดสิน ลองดูว่าเมื่อบริษัทจ่ายเงินลงทุนแล้ว มีเงินสดเหลือเพิ่มขึ้นด้วยหรือเปล่า</p>'+next('เปิดดูเงินสดที่เหลือ')+source
+ if(stage===1)card.innerHTML=title+'<h1>'+(fc<0?'ขายได้มากขึ้น แต่เงินสดเหลือน้อยลง':'รายได้โต แต่เงินสดเหลือเพิ่มเพียง '+pct(fc))+'</h1>'+row('รายได้',rev)+row('เงินสดอิสระ',pct(fc),fc<0?'warn':'')+'<p>เงินลงทุนเพิ่ม '+num(b[4]-a[4])+' พันล้านดอลลาร์ ส่วนเงินสดจากธุรกิจ'+(b[3]>a[3]?'เพิ่ม ':'ลดลง ')+num(Math.abs(b[3]-a[3]))+' พันล้านดอลลาร์</p><b>คำถามที่ KAG ชวนตรวจต่อ</b><p>'+checks[i]+'</p><strong class="warn">ผลจริง • รอหลักฐาน</strong><p>งบสองปียังบอกไม่ได้ว่าธุรกิจดีต่อเนื่อง ราคาเหมาะสม หรือแนวโน้มเป็นขาขึ้น และยังตรวจความเสี่ยงไม่ครบ</p>'+next('ทดลองกฎ KAG ด้วยคะแนนสมมติ')+source
+ if(stage===2){
+ card.innerHTML=title+'<h1>ได้ 9 ทุกด้าน ผ่านไหม?</h1><p>ตัวอย่างสมมติ ไม่ใช่คะแนนหุ้นจริง สมมติว่าผ่านข้อบังคับและหลักฐานด้านคะแนนครบแล้ว เกณฑ์ขั้นต่ำคือ 7/10 ทุกด้าน</p>'+['คุณภาพธุรกิจ','การเติบโตและราคา','แนวโน้มราคา'].map(s=>row(s,'9/10')).join('')+'<h2>ลองเปลี่ยนผลตรวจความเสี่ยง</h2><p>สมมติว่าตรวจบัญชี กระแสเงินสด การเพิ่มหุ้น และธรรมาภิบาลผ่านแล้ว เหลือสภาพคล่องอีกข้อเดียว</p><div class="chips">'+['ตรวจแล้วผ่าน','ข้อมูลไม่พอ','มีความเสี่ยง'].map((s,j)=>'<button aria-pressed="'+(risk===j)+'" onclick="risk='+j+';render();document.getElementById(\'verdict\').scrollIntoView({block:\'nearest\'})">'+s+'</button>').join('')+'</div><div id="verdict"><h2 class="'+(risk?'warn':'')+'">'+['ผ่านเพื่อศึกษาต่อ','รอหลักฐาน','ไม่ผ่าน • ทบทวนความเสี่ยง'][risk]+'</h2><p>'+['ครบทุกเกณฑ์ในตัวอย่างนี้ ยังต้องพิจารณาก่อนลงทุน','ยังยืนยันไม่ได้ว่ามีเงินพอจ่ายหนี้ระยะสั้น จึงต้องดูเงินสดและกำหนดชำระหนี้ก่อน','แม้ได้ 9 ทุกด้าน แต่หากเงินสดไม่พอจ่ายหนี้ที่ใกล้ครบกำหนด คะแนนก็ชดเชยความเสี่ยงนี้ไม่ได้'][risk]+'</p></div>'+next('กลับไปลองหุ้นตัวอื่น')
+ }
 }
-sales.onclick=()=>{sort=0;draw()};cash.onclick=()=>{sort=1;draw()};draw()
+function advance(){stage=(stage+1)%3;risk=1;render();window.scrollTo(0,0)}
+reset.onclick=()=>{i=2;stage=0;render();window.scrollTo(0,0)}
+render()
 </script></html>
