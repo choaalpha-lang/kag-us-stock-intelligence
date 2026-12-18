@@ -1,0 +1,22 @@
+# KAG US Stock Intelligence
+เปิด index.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN และ AAPL จาก SEC 10-K FY2025 เทียบ FY2024 พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
+
+เปิด screen.html ในเบราว์เซอร์เพื่อคัดกรองหุ้นสหรัฐทีละบริษัท ใช้งานออฟไลน์ได้ กรอกข้อมูลจาก SEC งบการเงิน และข้อมูลตลาดที่ตรวจสอบเอง พร้อม URL และวันที่เผยแพร่ ห้ามใส่ข้อมูลส่วนบุคคล ลิงก์ที่มี token หรือข้อมูลพอร์ต แอปไม่จัดเก็บหรือส่งข้อมูลที่กรอก เบราว์เซอร์อาจจำข้อมูลแบบฟอร์มได้
+
+Pilot 0.1 ใช้คะแนนยืนยันอย่างน้อย 7/10 และความครอบคลุมตามน้ำหนักอย่างน้อย 90% แยกทุกด้าน ต้องผ่านทุกรายการติดดาวและตรวจความเสี่ยงครบห้าด้าน ช่วงคะแนนแสดงค่าที่ได้แล้วถึงค่าสูงสุดหากข้อมูลที่ขาดผ่านทั้งหมด Volume เป็นข้อมูลประกอบ ผู้ใช้ตรวจข้อเท็จจริงและข้อโต้แย้งเอง ระบบตรวจเพียงการกรอกและรูปแบบเบื้องต้น ไม่มีการดึงข้อมูลอัตโนมัติ ยังไม่ผ่าน backtesting และไม่ส่งคำสั่งซื้อขาย
+
+## Definitions
+
+- ROIC = NOPAT / average invested capital; document components and methodology, use five annual observations consistent with one definition. Omit if invalid/missing.
+- fcf_positive_years_5y = number of last five fiscal years with CFO minus capital expenditure >0; require five complete years.
+- net_debt_ebitda = (interest-bearing debt less cash/cash equivalents) / positive trailing EBITDA; disclose leases and cash restrictions.
+- cfo_ni = TTM operating cash flow / positive TTM net income, aligned period and scope.
+Growth:
+- revenue_yoy_pct and diluted_eps_yoy_pct: most recent quarter versus same prior-year quarter, GAAP; EPS must have positive prior base and aligned split adjustment.
+- revenue_cagr_3y_pct: annual GAAP revenue from three-year interval, positive base.
+- pe_to_growth: price / positive trailing GAAP diluted EPS divided by positive trailing TTM EPS growth in percentage points. This is a historical PEG proxy, not forward consensus; omit if base or growth invalid.
+Momentum:
+- close_over_ma50, ma50_over_ma150, ma150_over_ma200, ma200_slope_positive, close_over_week30, week30_slope_positive, relative_strength_6m_positive: 1 if true, 0 if false. Use last completed trading day, consistent split-adjusted daily closes, 200+ valid observations plus 20-session comparison for slope; weekly means last completed week and 30 weekly closes, slope over 4 completed weeks. Relative strength = stock price return minus S&P 500 price return over matching ~6 calendar months (same session dates, consistent dividend treatment). Report exact dates. RSI is NOT RS; do not invent percentile.
+- No VCP, stage label, pivot or breakout score without independently sourced actual data and transparent interpretation. The momentum rules are a trend proxy, not an official Minervini or Weinstein template.
+
+

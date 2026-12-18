@@ -1,0 +1,82 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>KAG US Stock Intelligence</title>
+<style>
+body{margin:auto;max-width:990px;padding:4vw;background:#eff3f5;color:#142e40;font:16px/1.6 system-ui}
+header,section,aside{background:white;padding:22px;border-radius:15px;margin-bottom:16px}
+header{background:#102d40;color:white}small{color:#59e0be;letter-spacing:2px}h1,h2{margin:4px 0 12px}
+input,select,button{font:inherit;padding:9px;border:1px solid #bbcbd1;border-radius:7px;min-width:0;box-sizing:border-box;max-width:100%}
+button{background:#12675e;color:white;cursor:pointer}
+.row{display:grid;grid-template-columns:2fr 1fr 1.4fr 1fr 55px;gap:7px;align-items:center;padding:10px 0;border-top:1px solid #edf0f3}
+aside{position:sticky;top:0;background:#cbf4e7;box-shadow:0 4px 14px #17384816;padding:14px}
+b{color:#09584d}output{font-weight:bold}label{display:block;margin:8px 0}
+@media(max-width:760px){.row{grid-template-columns:1fr 1fr}.row span{grid-column:1/-1}aside{font-size:14px}}
+@media print{aside{position:static}button{display:none}.row{break-inside:avoid}}
+</style>
+<header><small>RESEARCH WORKBENCH  /  PILOT 0.1</small><h1>KAG US Stock Intelligence</h1>
+ประเมินทีละบริษัท • ทำงานในเครื่อง • ไม่มีการบันทึกข้อมูลโดยแอป</header>
+<section><input placeholder="Ticker" aria-label="Ticker"> ณ วันที่ <input type=date id=cut>
+<label><input type=checkbox id=scope> ยืนยันว่าเป็นธุรกิจทั่วไปที่มีกำไร ตัวหารและประวัติราคาใช้ได้ ไม่ใช่กลุ่มการเงิน ประกัน หรือ REIT</label>
+<select id=mode><option>คัดกรองใหม่</option><option>ทบทวน Thesis</option></select>
+<button onclick="location.reload()">เริ่มใหม่</button></section>
+<aside aria-live=polite><b id=decision></b><div id=scores></div></aside>
+<section>กรอกค่าที่ตรวจแล้ว พร้อม URL สาธารณะของ SEC งบการเงิน หรือข้อมูลตลาด และวันที่เผยแพร่แต่ละรายการ เว้นว่างเมื่อหลักฐานขัดกันหรือไม่พอ ระบบตรวจรูปแบบเท่านั้น โปรดตรวจเนื้อหาเอง
+<br>★ ต้องผ่าน · ตัวเลขในวงเล็บคือคะแนน · แต่ละด้านต้องได้ ≥ 7 และมีหลักฐานครอบคลุม ≥ 90% ตามน้ำหนัก</section>
+<main></main>
+<section><h2>Challenge</h2>ระบุเหตุผลพร้อมแหล่งอ้างอิงและเงื่อนไขที่จะเปลี่ยนข้อสรุป
+<div id=notes></div>
+<label><input type=checkbox id=verified> ตรวจแหล่งข้อมูล วันที่ สูตร และข้อโต้แย้งครบแล้ว</label>
+<label><input type=checkbox id=broken> มีหลักฐานสำคัญหักล้าง Thesis</label>
+<p id=why></p>เกณฑ์ทดลอง ยังไม่ได้ทดสอบย้อนหลัง ใช้เพื่อศึกษาต่อเท่านั้น ไม่มีการส่งคำสั่งซื้อขาย</section>
+<script>
+const rules={"version":"pilot-0.1","scope":"nonfinancial_operating","min_score":7,"min_coverage_pct":90,"required_modules":["quality","growth","momentum"],"required_red_flags":["accounting","cash_conversion","liquidity","dilution","governance"],"modules":{"quality":[{"id":"Q01","metric":"roic_5y_avg_pct","op":">=","threshold":15,"weight":3,"critical":true},{"id":"Q02","metric":"fcf_positive_years_5y","op":"==","threshold":5,"weight":3,"critical":true},{"id":"Q03","metric":"net_debt_ebitda","op":"<=","threshold":2,"weight":2,"critical":true},{"id":"Q04","metric":"cfo_ni","op":">=","threshold":0.9,"weight":2,"critical":false}],"growth":[{"id":"G01","metric":"revenue_yoy_pct","op":">=","threshold":10,"weight":3,"critical":true},{"id":"G02","metric":"diluted_eps_yoy_pct","op":">=","threshold":10,"weight":3,"critical":false},{"id":"G03","metric":"revenue_cagr_3y_pct","op":">=","threshold":10,"weight":2,"critical":true},{"id":"G04","metric":"pe_to_growth","op":"<=","threshold":2,"weight":2,"critical":true}],"momentum":[{"id":"M01","metric":"close_over_ma50","op":"==","threshold":1,"weight":2,"critical":true},{"id":"M02","metric":"ma50_over_ma150","op":"==","threshold":1,"weight":1,"critical":false},{"id":"M03","metric":"ma150_over_ma200","op":"==","threshold":1,"weight":1,"critical":false},{"id":"M04","metric":"ma200_slope_positive","op":"==","threshold":1,"weight":1,"critical":false},{"id":"M05","metric":"close_over_week30","op":"==","threshold":1,"weight":2,"critical":true},{"id":"M06","metric":"week30_slope_positive","op":"==","threshold":1,"weight":1,"critical":false},{"id":"M07","metric":"relative_strength_6m_positive","op":"==","threshold":1,"weight":2,"critical":true}]}}
+const names=['ROIC เฉลี่ย 5 ปี %','จำนวนปี FCF บวกใน 5 ปี','Net debt / EBITDA','CFO / กำไรสุทธิ','Revenue YoY %','Diluted EPS YoY %','Revenue CAGR 3 ปี %','Trailing PEG','Close > MA50','MA50 > MA150','MA150 > MA200','MA200 สูงขึ้นใน 20 วัน','Close > MA30 สัปดาห์','MA30 สัปดาห์สูงขึ้นใน 4 สัปดาห์','ผลตอบแทน 6 เดือน > S&P 500']
+const flags=['Accounting','Cash conversion','Liquidity','Dilution','Governance']
+const groups={...rules.modules,'Volume • ข้อมูลประกอบ':[{id:'VOL',name:'ปริมาณซื้อขาย / เฉลี่ย 50 วันก่อนหน้า'}],'Independent Red Flag Gate':flags.map(name=>({name,id:name,risk:true}))}
+function options(items){return '<select><option value="">ไม่ทราบ</option>'+items.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>'}
+for(const [title,list] of Object.entries(groups)){
+ const box=document.createElement('section')
+ box.innerHTML='<h2>'+title+'</h2>'
+ document.querySelector('main').append(box)
+ for(const a of list){
+ const row=document.createElement('div')
+ row.className='row'
+ const trend=title==='momentum'
+ row.innerHTML='<span>'+(a.name||a.id+' '+names.shift()+(trend?'':' '+a.op+' '+a.threshold)+' ('+a.weight+')'+(a.critical?' ★':''))+'</span>'+
+ (a.risk?options(['พบความเสี่ยง','ตรวจแล้วผ่าน']):trend?options(['ไม่ใช่','ใช่']):'<input type=number step=any placeholder="ค่า">')+
+ '<input type=url placeholder="https://…"><input type=date title="วันที่เผยแพร่"><output>?</output>'
+ box.append(row)
+ a.fields=[...row.children].slice(1)
+ a.fields.slice(0,3).forEach((el,i)=>el.setAttribute('aria-label',a.id+' '+['ค่า','URL','วันที่เผยแพร่'][i]))
+ }}
+for(const t of ['Bull • ธุรกิจและมูลค่าที่รองรับ','Bear • กรณีผลลัพธ์ต่ำกว่าคาด','Auditor • ตรวจงบและกระแสเงินสด','Risk • เงื่อนไขยกเลิก Thesis และจังหวะเข้า']){
+ notes.innerHTML+='<label>'+t+'<br><input style="width:100%" placeholder="เหตุผลและอ้างอิง"></label>'
+}
+function update(){
+ let pass=scope.checked && verified.checked && [...notes.querySelectorAll('input')].every(x=>x.value.trim()),risk=false,summary=[],issues=[]
+ for(const [title,list] of Object.entries(groups)){
+ let score=0,missing=0
+ for(const a of list){
+ const [v,u,d,o]=a.fields,n=Number(v.value)
+ let known=v.value!==''&&Number.isFinite(n)&&u.validity.valid&&/^https:\/\/[^/]+\/.+/.test(u.value)&&d.value&&d.value<=cut.value
+ if(a.id==='Q02')known=known&&Number.isInteger(n)&&n>=0&&n<=5
+ if(a.id==='G04'||a.id==='VOL')known=known&&n>0
+ const ok=known&&(a.op==='>='?n>=a.threshold:a.op==='<='?n<=a.threshold:n===(a.threshold??1))
+ o.value=!known?'?':ok?'✓':'×'
+ if(a.id==='VOL'){o.value=known?'•':'?';continue}
+ if(!known)missing+=a.weight||0
+ if(ok)score+=a.weight||0
+ else {issues.push(a.id+(known?' ×':' ?'));if(a.critical||a.risk)pass=false}
+ if(a.risk&&v.value==='0')risk=true
+ }
+ if(rules.required_modules.includes(title)){
+ summary.push(title+' '+score+(missing?'–'+(score+missing):'')+'/10 · '+(100-missing*10)+'%')
+ if(score<rules.min_score||100-missing*10<rules.min_coverage_pct)pass=false
+ }}
+ scores.textContent=summary.join('   |   ')
+ decision.textContent=broken.checked?'Thesis อาจถูกหักล้าง':risk?'ทบทวนความเสี่ยงและสัดส่วน':pass?(mode.selectedIndex?'Thesis ยังมีเหตุผลรองรับ':'ผ่านเกณฑ์เพื่อศึกษาต่อ'):'รอ • เกณฑ์หรือหลักฐานยังไม่ครบ'
+ why.textContent='รายการที่ไม่ผ่านหรือขาดหลักฐาน (- หมายถึงไม่มี) '+(issues.join(', ')||'-')
+}
+document.oninput=update
+update()
+</script></html>
