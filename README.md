@@ -4,18 +4,26 @@
 
 **Connect the Dots. Challenge the Thesis. Discover Alpha.**
 
-[Brand assets](brand/) · US stock research with KAG-inspired case studies.
+Explore US stocks and Thai banks through KAG-inspired case studies.
+
+**[Launch AlphaGraph](https://choaalpha-lang.github.io/kag-us-stock-intelligence/)** · [Brand assets](brand/)
+
+| Documentation | English | ภาษาไทย |
+|---|---|---|
+| Learn the app with NVDA and BBL | [User manual](docs/USER_MANUAL.md) | [คู่มือผู้ใช้](docs/USER_MANUAL.md#thai) |
+| Understand the evidence, scoring and risk checks | [Design principles](docs/DESIGN_PRINCIPLES.md) | [หลักการออกแบบ](docs/DESIGN_PRINCIPLES.md#thai) |
+
  
 [RAG vs KAG](https://choaalpha-lang.github.io/kag-us-stock-intelligence/#rag-vs-kag) — compare worked examples for cash coverage, year-over-year change and decision rules. Both sides use the same snapshot. No live model calls or performance claims.
 **[ดาวน์โหลดเดโม ZIP](https://github.com/choaalpha-lang/kag-us-stock-intelligence/archive/refs/heads/main.zip)** แล้วแตกไฟล์และเปิด `index.html` ในเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรมเพิ่ม
 
 [เปิด Case-based Evaluation](https://choaalpha-lang.github.io/kag-us-stock-intelligence/) เลือกหุ้นและลองตอบว่าเงินสดจากธุรกิจเพียงพอสำหรับการลงทุนหรือไม่ จากนั้นตรวจงบ เชื่อมโยงตัวเลข เจาะข้อค้นพบ ท้าทายข้อสรุป และตรวจเกณฑ์ตัดสิน ผลทดลองโมเดลเดิมเก็บไว้ใน [experiment.js](experiment.js) และ [benchmark.py](benchmark.py) เพื่อการตรวจสอบย้อนหลัง
 
-เปิด index.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN, AAPL และ NVDA จาก SEC 10-Q และ 10-K รายไตรมาส พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
+เปิด compare.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN, AAPL และ NVDA จาก SEC 10-Q และ 10-K รายไตรมาส พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN และ NVDA ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
 
 เปิด screen.html ในเบราว์เซอร์เพื่อคัดกรองหุ้นสหรัฐทีละบริษัท ใช้งานออฟไลน์ได้ กรอกข้อมูลจาก SEC งบการเงิน และข้อมูลตลาดที่ตรวจสอบเอง พร้อม URL และวันที่เผยแพร่ ห้ามใส่ข้อมูลส่วนบุคคล ลิงก์ที่มี token หรือข้อมูลพอร์ต แอปไม่จัดเก็บหรือส่งข้อมูลที่กรอก เบราว์เซอร์อาจจำข้อมูลแบบฟอร์มได้
 
-Pilot 0.1 ใช้คะแนนยืนยันอย่างน้อย 7/10 และความครอบคลุมตามน้ำหนักอย่างน้อย 90% แยกทุกด้าน ต้องผ่านทุกรายการติดดาวและตรวจความเสี่ยงครบห้าด้าน ช่วงคะแนนแสดงค่าที่ได้แล้วถึงค่าสูงสุดหากข้อมูลที่ขาดผ่านทั้งหมด Volume เป็นข้อมูลประกอบ ผู้ใช้ตรวจข้อเท็จจริงและข้อโต้แย้งเอง ระบบตรวจเพียงการกรอกและรูปแบบเบื้องต้น ไม่มีการดึงข้อมูลอัตโนมัติ ยังไม่ผ่าน backtesting และไม่ส่งคำสั่งซื้อขาย
+แบบประเมินเองใน screen.html รุ่น Pilot 0.1 ใช้คะแนนยืนยันอย่างน้อย 7/10 และความครอบคลุมตามน้ำหนักอย่างน้อย 90% แยกทุกด้าน ต้องผ่านทุกรายการติดดาวและตรวจความเสี่ยงครบห้าด้าน ช่วงคะแนนแสดงค่าที่ได้แล้วถึงค่าสูงสุดหากข้อมูลที่ขาดผ่านทั้งหมด Volume เป็นข้อมูลประกอบ ผู้ใช้ตรวจข้อเท็จจริงและข้อโต้แย้งเอง ระบบตรวจเพียงการกรอกและรูปแบบเบื้องต้น ไม่มีการดึงข้อมูลอัตโนมัติ ยังไม่ผ่าน backtesting และไม่ส่งคำสั่งซื้อขาย
 
 ## Definitions
 
@@ -34,7 +42,7 @@ Momentum:
 
 
 ## Data refresh
-Install dependencies with `python3 -m pip install -r requirements.txt` and run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep language.js, evidence.js, market.js and usability.css beside the HTML files. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
+Install dependencies with `python3 -m pip install -r requirements.txt` and run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep banks.js, language.js, evidence.js, market.js and usability.css beside the HTML files. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
 
 ## ทดลองโมเดลในเครื่อง
 
