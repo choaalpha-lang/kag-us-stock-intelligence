@@ -60,3 +60,5 @@ Run `python3 tests/calendar_check.py` after installing the refresh dependencies.
 [Open the Thai bank case study](https://choaalpha-lang.github.io/kag-us-stock-intelligence/#thai-banks). Select BBL, KBANK, KTB, SCB, TTB, KKP, TISCO or BAY. Stock Analysis quarterly income statements cover Q3 2025 and Q3 2026 in THB millions. The closing price on 18 December 2026 is shown for context. These historical examples are separate from the US refresh job.
 
 Provision burden is provision for loan losses divided by the difference between revenues before loan losses and total non-interest expense. This illustrative ratio uses rounded inputs and does not measure NPL coverage. Each case links to its statement and price history. Listed groups can have different business mixes.
+
+[Thai banks · RAG vs KAG](https://choaalpha-lang.github.io/kag-us-stock-intelligence/#rag-vs-kag-th) covers earnings, provisioning and credit-quality decisions for all eight Thai cases.

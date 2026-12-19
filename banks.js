@@ -191,6 +191,8 @@ function bankMove(step,answer){
  render()
  window.scrollTo(0,0)
 }
+let bankTopic=1
+const thaiComparison=()=>location.hash==='#rag-vs-kag-th'
 function renderBank(){
  const tr=bilingual
  const [symbol,name,[a,b],date,price]=thaiBanks[bankIndex]
@@ -212,6 +214,37 @@ function renderBank(){
  intro.innerHTML=tr('Thai banking stocks · Historical case studies','หุ้นกลุ่มธนาคารไทย · กรณีศึกษาย้อนหลัง')
  stocks.style.display='flex'
  stocks.innerHTML=thaiBanks.map(([t],j)=>'<button aria-pressed="'+(bankIndex===j)+'" onclick="openBank('+j+')">'+t+'</button>').join('')
+ if(thaiComparison()){
+  const labels=[tr('Earnings','กำไร'),tr('Provisions','สำรอง'),tr('Decision','ตัดสินใจ')]
+  const topics=labels.map((label,k)=>'<button aria-pressed="'+(bankTopic===k)+'" onclick="bankTopic='+k+';render();document.querySelectorAll(\'.topics button\')['+k+'].focus({preventScroll:true})">'+label+'</button>').join('')
+  const prompts=[
+   tr('Did net profit and net interest income move together?','กำไรสุทธิและรายได้ดอกเบี้ยสุทธิเปลี่ยนไปในทิศทางเดียวกันไหม?'),
+   tr('Did provisions take a larger share of earnings?','ค่าใช้จ่ายสำรองกินสัดส่วนกำไรก่อนสำรองมากขึ้นไหม?'),
+   tr('Is loan quality improving?','คุณภาพสินเชื่อดีขึ้นหรือยัง?')]
+  const pChange=pct(rate(ppop(b),ppop(a)))
+  const same=Math.sign(b[2]-a[2])===Math.sign(b[0]-a[0])
+  const shift=(delta>0?'+':'')+delta.toFixed(2)+' '+tr('percentage points','จุดเปอร์เซ็นต์')
+  const amount=(label,k)=>'<p>'+label+'<br><b>'+fmt(a[k])+' → '+fmt(b[k])+'</b> ('+yoy(k)+')</p>'
+  const expense=amount(tr('Provision expense','ค่าใช้จ่ายสำรอง'),1)
+  const profit=amount(tr('Net profit','กำไรสุทธิ'),2)
+  const implied=tr('Estimated profit before provisions','กำไรก่อนสำรองโดยประมาณ')+'<br>'+fmt(ppop(a))+' → '+fmt(ppop(b))+' ('+pChange+')'
+  const change=tr('Provision burden','สัดส่วนค่าใช้จ่ายสำรอง')+'<br>'+ratio(a)+' → '+ratio(b)+'<br>'+shift
+  const rag=[
+   profit+amount(tr('Net interest income','รายได้ดอกเบี้ยสุทธิ'),0),
+   expense+amount(tr('Revenue before loan losses','รายได้ก่อนหักผลขาดทุนสินเชื่อ'),3)+amount(tr('Non-interest expense','ค่าใช้จ่ายที่ไม่ใช่ดอกเบี้ย'),4),
+   profit+expense][bankTopic]
+  const result=[
+   same?tr('Same direction','เปลี่ยนไปในทิศทางเดียวกัน'):tr('Earnings diverged','กำไรกับรายได้ดอกเบี้ยไปคนละทาง'),
+   delta>0?tr('Higher burden','ภาระสำรองเพิ่มขึ้น'):tr('Lower burden','ภาระสำรองลดลง'),
+   tr('Wait for credit evidence','รอข้อมูลคุณภาพสินเชื่อ')][bankTopic]
+  const trace=[tr('Net profit','กำไรสุทธิ')+' '+yoy(2)+'<br>'+tr('Net interest income','รายได้ดอกเบี้ยสุทธิ')+' '+yoy(0)+'<br>'+tr('Provision expense','ค่าใช้จ่ายสำรอง')+' '+yoy(1),implied+'<hr>'+change,change][bankTopic]
+  const follow=[
+   tr('Check how much fees, operating costs and provisions contributed before attributing the profit change to interest income.','ตรวจค่าธรรมเนียม ต้นทุนดำเนินงาน และการตั้งสำรองก่อนสรุปว่ากำไรเปลี่ยนเพราะรายได้ดอกเบี้ย'),
+   tr('Divide the provision expense by estimated profit before provisions. The ratio changes when either amount changes.','หารค่าใช้จ่ายสำรองด้วยกำไรก่อนสำรองโดยประมาณ เมื่อฐานกำไรเปลี่ยน สัดส่วนอาจไปคนละทางกับยอดตั้งสำรอง'),
+   tr('This ratio alone cannot confirm credit quality. Check new NPLs, write-offs and reserve coverage. A smaller charge could also reflect less provisioning.','สัดส่วนนี้ยังยืนยันคุณภาพสินเชื่อไม่ได้ ต้องตรวจหนี้เสียเกิดใหม่ การตัดหนี้สูญ และสำรองต่อหนี้เสีย เพราะค่าใช้จ่ายที่ลดลงอาจมาจากการตั้งสำรองน้อยลง')][bankTopic]
+  card.innerHTML='<section class="versus"><small>'+symbol+' · '+name+'</small><h2>RAG vs KAG</h2><p class="note">Q3 2025 → Q3 2026 · '+tr('THB millions','ล้านบาท')+'</p><div class="chips topics">'+topics+'</div><h3>'+prompts[bankTopic]+'</h3><div class="twocol"><article><small>RAG</small><h3>'+tr('Reported figures','สรุปตัวเลขจากงบ')+'</h3>'+rag+'</article><article><small>KAG</small><h3>'+result+'</h3><div class="formula">'+trace+'</div><p>'+follow+'</p></article></div><details><summary>'+tr('Trace the calculation','ตรวจสูตรและตัวเลข')+'</summary>'+tr('Revenue before loan losses − non-interest expense → estimated pre-provision profit. Divide provisions by this amount.','รายได้ก่อนหักผลขาดทุนสินเชื่อ ลบค่าใช้จ่ายที่ไม่ใช่ดอกเบี้ย ได้กำไรก่อนสำรองโดยประมาณ แล้วนำค่าใช้จ่ายสำรองหารด้วยกำไรนี้')+formula(a,2025)+formula(b,2026)+'</details>'+sources+'<p class="note">'+tr('Both examples use the same historical figures and fixed templates. RAG can also use calculation tools. No live AI benchmark or trading advice.','ตัวอย่างทั้งสองใช้ข้อมูลงบย้อนหลังชุดเดียวกันและข้อความตามสูตร RAG ก็ใช้เครื่องมือคำนวณได้ ไม่ใช่ผลแข่งโมเดลจริงหรือคำแนะนำซื้อขาย')+'</p><a href="#thai-banks">'+tr('Open this bank case','เปิดกรณีศึกษาหุ้นนี้')+' →</a></section>'
+  return
+ }
  let body='<small>0'+(bankStep+1)+' / 05　'+labels[bankStep]+'</small><div class="steps">'+labels.map((_,j)=>'<i class="'+(j<=bankStep?'done':'')+'"></i>').join('')+'</div><b>'+symbol+' · '+name+'</b><p class="note">Q3 2026 vs Q3 2025 · '+tr('THB millions','ล้านบาท')+'</p>'
  if(bankStep===0){
   body+='<h2>'+question+'</h2>'+metric(tr('Net profit','กำไรสุทธิ'),fmt(b[2])+' ('+yoy(2)+')')+metric(tr('Net interest income','รายได้ดอกเบี้ยสุทธิ'),fmt(b[0])+' ('+yoy(0)+')')+

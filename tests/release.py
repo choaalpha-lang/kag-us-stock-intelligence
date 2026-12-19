@@ -50,7 +50,7 @@ with sync_playwright() as p:
             layout()
             if lang=='en':assert not re.search('[ก-๛]',t.inner_text('main'))
             t.click('main .go')
-        t.click('a[href="#rag-vs-kag"]')
+        t.click('.views:not(#markets) a[href="#rag-vs-kag"]')
         for i in range(5):
             t.locator('#stocks button').nth(i).click()
             for k in range(3):
@@ -86,6 +86,23 @@ with sync_playwright() as p:
                 if lang=='en':assert not re.search('[ก-๛]',t.inner_text('main').replace('฿',''))
                 if step<2:t.locator('.outcome button').nth(i%(3-step)).click()
                 else:t.click('main .go')
+        t.locator('#stocks button').nth(5).click()
+        t.click('.views:not(#markets) a:last-child')
+        t.wait_for_selector('#markets:not([hidden])')
+        assert 'KKP' in t.inner_text('.versus')
+        assert '30.42%' in t.inner_text('.formula') and '23.33%' in t.inner_text('.formula')
+        for idx in range(8):
+            t.locator('#stocks button').nth(idx).click()
+            for topic in range(3):
+                t.locator('.topics button').nth(topic).click()
+                assert t.locator('.twocol article').count()==2
+                assert t.locator('#stocks button').nth(idx).inner_text() in t.inner_text('.versus')
+                layout()
+        t.click('#markets a:first-child')
+        t.wait_for_selector('body:not(.thaiBanks) .versus')
+        t.click('#markets a:last-child')
+        t.wait_for_selector('body.thaiBanks .versus')
+        assert 'BAY' in t.inner_text('.versus')
         t.click('#reset')
         t.click('a[href="#case"]')
         t.wait_for_selector('body:not(.thaiBanks) #stocks button')
