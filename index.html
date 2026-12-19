@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KAG Stock Intelligence • ลองเทียบ RAG กับ KAG</title>
+<title>KAG Stock Intelligence • Case-based Evaluation</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:20px;max-width:790px;background:radial-gradient(ellipse at top right,#12433e,transparent 55%),#08161d;color:#f3f7f7;font:17px/1.55 system-ui;min-height:100vh}
 nav,footer,.line,.chips{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -14,14 +14,18 @@ main{background:#10242ef5;border:1px solid #34515b;border-radius:24px;padding:cl
 @media(max-width:480px){body{padding:14px;font-size:16px}.chips{gap:4px}.chips button{font-size:13px}nav{padding-bottom:10px}}
 .example{margin:14px 0;background:#071920;border-radius:14px;padding:16px;border-left:3px solid #7998ae}.accent{background:#153b39;border-color:#89efc7}.example strong{font-size:17px;color:#ffdcab}.note{font-size:14px}.graph{text-align:center}.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}.market{border-top:1px dashed #527177;margin-top:18px;padding-top:18px}.edge{display:block;font-size:14px;color:#bce0e5;padding:6px}.node{min-width:0;padding:10px 5px;font-size:15px;width:100%;max-width:265px}.node b{font-size:19px}.node[aria-pressed=true] b{color:#103832}.go{margin:15px 0}h1{font-size:clamp(27px,5vw,40px)}
 #languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}#languages button{padding:6px 14px;min-height:40px;font:600 15px system-ui;border:1px solid #37967a;background:#102d40;color:white;cursor:pointer;border-radius:10px}#languages [aria-pressed=true]{background:#9df4c9;color:#082d24}body{overflow-wrap:anywhere}html[lang=en] .chips button{font-size:clamp(12px,3.5vw,15px)}html[lang=en] .pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}html[lang=en] .node{height:100%}
+
+html[lang=en] .dual [lang=th],html[lang=th] .dual [lang=en]{display:none}
+.steps{display:flex;gap:5px;margin:14px 0}.steps i{height:5px;flex:1;border-radius:5px;background:#314854}.steps .done{background:#8df0c2}
+.outcome{display:grid;gap:8px}.outcome button{text-align:left}.chart{background:#203943;border-radius:6px;margin:5px 0 18px}.chart div{height:12px;border-radius:6px;background:#8df0c2}.chart .cost{background:#ffbe8a}
 </style><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
-<nav><b>◈ KAG Stock Intelligence</b><small>DEMO</small></nav>
+<nav><b>◈ KAG Stock Intelligence</b><small>CASE-BASED EVALUATION</small></nav>
 <div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
 <div class="chips" id="stocks" style="margin-top:10px"></div>
 <main id="card" aria-live="polite"></main>
 <footer><a href="compare.html">เทียบหุ้น 5 ตัว</a><a href="screen.html">ประเมินเองแบบเต็ม</a><button id="reset">เริ่มใหม่ ↺</button></footer>
 <footer><p>เปรียบเทียบไตรมาสเดียวกันปีก่อน • ราคาปิดตามวันที่แสดง • กรณีศึกษาเพื่อเรียนรู้ ยังไม่ผ่านการทดสอบย้อนหลังและไม่ใช่คำแนะนำซื้อขาย</p></footer>
-<script src="experiment.js"></script><script src="market.js"></script><script>
+<script src="market.js"></script><script>
 
 const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple']
 const checks=['รายได้จาก Cloud จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน']
@@ -30,15 +34,8 @@ function price(j){
  return '<p><b>'+t+' · $'+c.toFixed(2)+' ('+pct(100*(c/prev-1))+')</b><br>ราคาปิด USD '+day+' เทียบวันก่อนหน้า<br>'+(c>ma?'สูงกว่า':c<ma?'ต่ำกว่า':'เท่ากับ')+'ค่าเฉลี่ย 50 วัน ($'+ma.toFixed(2)+') · <a href="https://stockanalysis.com/stocks/'+t.toLowerCase()+'/history/" target="_blank" rel="noreferrer">ที่มา ↗</a></p>'
 }
 function refs(j){return data[j][5].map(([form,d,u])=>'<a target="_blank" rel="noreferrer" href="'+u+'">SEC '+form+' · '+d+' ↗</a>').join('<br>')}
-let i=2,stage=0,risk=1
+let i=2,stage=0,risk=1,guess=null
 const pct=x=>(x>0?'+':'')+x.toFixed(1)+'%', num=x=>x.toFixed(2)
-function evaluation(t){
- const [period,date,trials]=experiment[t], all=Object.values(experiment).flatMap(r=>r[2])
- const correct=k=>all.filter(r=>r[0]===r[k]).length
- const labels=['FCF เป็นบวกไหม','ราคาปิดสูงกว่า MA50 ไหม','FCF เพิ่มจากปีก่อนไหม']
- const answer=x=>x?'ใช่':'ไม่'
- return '<details class="example"><summary><b>ผลทดลอง AI จริง · '+all.length+' คำถาม</b><br>ให้ตัวเลข ถูก '+correct(1)+' ข้อ · เพิ่มสูตร ถูก '+correct(2)+' ข้อ</summary><p>Qwen2.5 0.5B ตอบคำถามภาษาอังกฤษ 3 ข้อต่อหุ้น 5 ตัว รอบแรกเลือกข้อมูลตามคำถาม รอบสองเพิ่มสูตรพร้อมผลคำนวณ บังคับตอบ YES หรือ NO แล้วตรวจด้วยสูตรแยกต่างหาก</p><p>รอบสองตอบ YES ทุกข้อ จึงยังสรุปไม่ได้ว่า KAG หรือ RAG ดีกว่า การทดลองนี้วัดการอ่านตัวเลขของโมเดลเดียว ไม่มีระบบค้นเอกสารหรือฐานกราฟเต็มรูปแบบ</p><b>'+t+' · งบ '+period+' · ราคา '+date+'</b>'+trials.map(([truth,x,y,raw,edge],k)=>'<p>'+labels[k]+'<br>ตัวเลข '+answer(x)+' · เพิ่มสูตร '+answer(y)+' · <b>เฉลย '+answer(truth)+'</b></p><div class="note">'+raw+'<br>'+edge+'</div>').join('')+'<p>ผลบันทึก ณ วันทดลอง แยกจากราคาที่อัปเดตทุกวัน</p></details>'
-}
 function scan(j){
  const [t,,, [a,b],[date,c,,m],,fin,extra]=data[j]
  const [years,flows,[ni,cfo],[start,end],[prev,eps]]=fin||[[],[],[],[],[]]
@@ -79,11 +76,14 @@ function render(){
  const row=(label,v,c='')=>'<div class="line">'+label+'<strong class="'+c+'">'+v+'</strong></div>'
  const next=label=>'<button class="go" onclick="advance()">'+label+' →</button>'
  const source='<details><summary>ดูวิธีคิดและงบ SEC</summary>ไตรมาสสิ้นสุด '+a[0]+' และ '+b[0]+' ตามลำดับ หน่วยพันล้านดอลลาร์<br>รายได้ '+num(a[1])+' → '+num(b[1])+'<br>เงินสดจากธุรกิจ '+num(a[3])+' → '+num(b[3])+'<br>เงินซื้อสินทรัพย์ '+num(a[4])+' → '+num(b[4])+'<br>เงินสดอิสระ (FCF) = เงินสดจากธุรกิจ − เงินซื้อสินทรัพย์ ก่อนหักเงินขายสินทรัพย์<br>FCF '+num(f(a))+' → '+num(f(b))+'<br>หากบริษัทแจ้งยอดสะสม ใช้ยอดสะสมหักงวดก่อนหน้าเพื่อหาเงินสดรายไตรมาส<br>'+refs(i)+'</details>'
- stocks.hidden=false
- stocks.style.display=stage===2?'none':'flex'
- intro.textContent=stage===2?'บททดลองแยกจากข้อมูลงบจริง':'เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG'
- stocks.innerHTML=data.map(([s],j)=>'<button aria-pressed="'+(i===j)+'" onclick="i='+j+';stage=0;render()">'+s+'</button>').join('')
- const title='<small>0'+(stage+1)+' / 03　'+(stage===2?'SIMULATION':names[i]+' · สิ้นไตรมาส '+b[0])+'</small>'
+
+ const tr=(en,th)=>'<span class="dual"><span lang="en">'+en+'</span><span lang="th">'+th+'</span></span>'
+ const levels=[['Evidence','หลักฐาน'],['Connections','เชื่อมโยง'],['Insight','ข้อค้นพบ'],['Challenge','ท้าทายข้อสรุป'],['Decision','ผลประเมิน']]
+ const go=(en,th)=>next(tr(en,th))
+ const title=stage===5?'<small>SIMULATION</small>':'<small>0'+(stage+1)+' / 05　'+tr(...levels[stage])+'</small><div class="steps">'+levels.map((_,k)=>'<i class="'+(k<=stage?'done':'')+'"></i>').join('')+'</div><small>'+names[i]+' · '+b[0]+'</small>'
+ stocks.style.display=stage===5?'none':'flex'
+ intro.innerHTML=stage===5?'บททดลองแยกจากข้อมูลงบจริง':tr('Choose a company. Follow the cash.','เลือกบริษัทแล้วตามดูเส้นทางเงินสด')
+ stocks.innerHTML=data.map(([s],j)=>'<button aria-pressed="'+(i===j)+'" onclick="i='+j+';stage=0;guess=null;render()">'+s+'</button>').join('')
  const [,close,,ma]=data[i][4],growth=100*(b[1]/a[1]-1),trend=close>ma
  const insight=f(b)<0?'เงินสดจากธุรกิจขาดอีก '+num(-f(b))+' พันล้านดอลลาร์จึงจะพอจ่ายเงินลงทุน':'หลังลงทุนเหลือเงินสด '+num(f(b))+' พันล้านดอลลาร์'
  const delta=(x)=>x===0?'คงเดิม':(x>0?'เพิ่ม ':'ลด ')+num(Math.abs(x))
@@ -96,35 +96,67 @@ function render(){
  ['แนวโน้ม',trend?'เหนือ MA50':'≤ MA50','M01 กำหนดให้ราคาปิดสูงกว่าค่าเฉลี่ย 50 วัน ยังต้องตรวจเส้นเฉลี่ยระยะยาวและผลตอบแทนเทียบ S&P 500']
  ]
  const node=k=>'<button class="node" data-k="'+k+'" aria-pressed="'+(k===3)+'">'+graph[k][0]+'<br><b>'+graph[k][1]+'</b></button>'
+
+ const answers=[tr('Yes, cash covered investment','พอจ่ายเงินลงทุน'),tr('No, there was a shortfall','ไม่พอจ่ายเงินลงทุน'),tr('I need the investment figure','ขอดูยอดลงทุนก่อน')]
+ const correct=f(b)>=0?0:1
+ const summary=tr('Cash flow after investment','เงินสดหลังหักเงินลงทุน')
+ const money=n=>(n<0?'−':'')+'$'+num(Math.abs(n))+'B'
+ const audit=scan(i)
  if(stage===0){
- card.innerHTML=title+'<h1>'+t+' รายได้ <b>'+rev+'</b><br>เงินสดพอลงทุนไหม?</h1>'+
- '<small>RAG vs KAG　/　หลักฐานชุดเดียวกัน</small>'+
- '<div class="example"><b>RAG · ตัวอย่างสรุปข้อมูล</b><p>ไตรมาสนี้มีเงินสดจากธุรกิจ '+num(b[3])+' พันล้านดอลลาร์ ลงทุน '+num(b[4])+' พันล้านดอลลาร์ ราคาปิดวันที่ '+data[i][4][0]+' '+(trend?'สูงกว่า':'ไม่เกิน')+'ค่าเฉลี่ย 50 วัน</p></div>'+
- '<div class="example accent"><b>KAG · เชื่อมตัวเลขกับคำถาม</b><p>'+insight+' เทียบปีก่อนเงินสดอิสระ'+delta(fc)+' พันล้านดอลลาร์</p><strong>'+(trend?'ราคายืนเหนือ MA50':'ราคายังไม่ผ่านเกณฑ์ MA50')+(f(b)<0?' ขณะที่ FCF ติดลบ':' และ FCF ไม่ติดลบ')+'</strong></div>'+
- '<p class="note">สองข้อความด้านบนสร้างด้วยสูตร ลองเปิดผลทดสอบโมเดลจริงด้านล่าง</p>'+evaluation(t)+
- next('แตะดูกราฟและเหตุผลของ KAG')+price(i)+source
+ card.innerHTML=title+'<h1>'+t+' · '+tr('Revenue','รายได้')+' <b>'+rev+'</b><br>'+tr('Did operating cash cover investment?','เงินสดจากธุรกิจพอลงทุนไหม?')+'</h1>'+
+ row(tr('Operating cash flow','เงินสดจากธุรกิจ'),money(b[3]))+price(i)+
+ '<p>'+tr('Make a first call. We will check it against the filing.','ลองเลือกคำตอบเบื้องต้น แล้วตรวจด้วยงบจริง')+'</p><div class="outcome">'+answers.map((x,k)=>'<button onclick="guess='+k+';advance()">'+x+' →</button>').join('')+'</div>'
  }
  if(stage===1){
- const audit=scan(i)
- card.innerHTML=title+'<h2>ตัวเลขเชื่อมกันอย่างไร?</h2><p class="note">แตะกล่องเพื่อดูที่มา • งบหน่วยพันล้าน USD</p>'+
+ card.innerHTML=title+'<h2>'+summary+'</h2>'+
+ '<p>'+tr('Your first call','คำตอบแรกของคุณ')+' · '+answers[guess]+'</p>'+
+ '<div class="example accent">'+tr('Revenue and price alone cannot answer this. Subtract capital spending from operating cash flow.','รายได้และราคาหุ้นยังตอบไม่ได้ ต้องนำเงินสดจากธุรกิจหักเงินลงทุน')+'</div>'+
+ '<p class="note">แตะกล่องเพื่อดูที่มา • งบหน่วยพันล้าน USD</p>'+
  '<div class="graph">'+node(0)+'<span class="edge">↓ เทียบกับเงินที่รับและจ่ายจริง</span><div class="pair">'+node(1)+' − '+node(2)+'</div><span class="edge">↓ หักเงินลงทุน</span>'+node(3)+'<div class="pair market">'+node(4)+' → '+node(5)+'</div></div>'+
  '<div class="example accent" id="trace" aria-live="polite">'+graph[3][2]+'</div>'+source+
- '<h2>ผลตรวจจากหลักฐานจริง</h2><p class="note">แตะแต่ละด้านเพื่อดูกฎ ★ ต้องผ่าน ตัวเลขในวงเล็บคือน้ำหนัก ช่วงคะแนนรวมกรณีข้อมูลที่ขาดผ่านทั้งหมด</p>'+audit.html+'<p class="note">งบหน่วยพันล้าน USD • ราคาปิดตาม Stock Analysis ยังไม่ได้ยืนยันการปรับแตกหุ้นทุกช่วง • <a href="https://fred.stlouisfed.org/series/SP500">S&amp;P 500</a></p>'+
-
- '<details open><summary>ลองท้าทายข้อสรุป 4 มุม</summary><p><b>Bull</b> · '+checks[i]+'</p><p><b>Bear</b> · ถ้ารายได้ชะลอ บริษัทลดการลงทุนได้เร็วแค่ไหน?</p><p><b>Auditor</b> · กำไรสุทธิ '+num(b[2])+' เทียบกับ CFO '+num(b[3])+' พันล้าน USD ส่วนต่างมาจากรายการใด?</p><p><b>Risk</b> · เงินสดสำรองพอชำระหนี้ที่จะครบกำหนดหรือไม่?</p></details>'+
- '<div class="example"><small>DECISION</small><h2 class="warn">'+(audit.blocks.length?'ไม่ผ่านข้อบังคับ '+audit.blocks.join(', '):'รอหลักฐาน')+'</h2>ตรวจได้ ' +audit.count+' จาก 15 กฎ คะแนนที่ขาดข้อมูลแสดงเป็นช่วง ต้องผ่านข้อบังคับ ได้อย่างน้อย 7/10 และมีหลักฐานครอบคลุมตามน้ำหนักอย่างน้อย 90% ทุกด้าน<p>ยังไม่ยืนยันทั้ง 5 ความเสี่ยง ได้แก่ บัญชี การเปลี่ยนกำไรเป็นเงินสด สภาพคล่อง การเพิ่มหุ้น และธรรมาภิบาล จึงยังไม่ผ่าน แม้บางกฎได้คะแนนเต็ม</p>FCF ไตรมาสเดียวใช้ตั้งคำถาม ยังสรุปคุณภาพระยะยาวไม่ได้</div>'+
- next('ลองเปลี่ยนความเสี่ยงในกรณีสมมติ')+'<button onclick="stage=0;render();window.scrollTo(0,0)">← กลับไปเทียบ RAG กับ KAG</button>'
+ go('See what changed','ดูว่าอะไรเปลี่ยนไป')
  card.querySelectorAll('.node').forEach(el=>el.onclick=()=>{
   card.querySelectorAll('.node').forEach(n=>n.setAttribute('aria-pressed',n===el))
   const item=graph[Number(el.dataset.k)]
   document.getElementById('trace').textContent=item[0]+' • '+item[2]
  })
  }
+
  if(stage===2){
+ const bar=(label,n,style)=>row(label,money(n))+'<div class="chart"><div class="'+style+'" style="width:'+100*Math.max(0,n)/Math.max(1,b[3],b[4])+'%"></div></div>'
+ card.innerHTML=title+'<h1>'+tr(correct?'Investment exceeded operating cash by ':'Cash left after investment was ',correct?'เงินลงทุนเกินเงินสดจากธุรกิจ ':'เงินสดหลังหักเงินลงทุนเหลือ ')+'<b>'+money(Math.abs(f(b)))+'</b></h1>'+
+ bar('เงินสดจากธุรกิจ',b[3],'')+bar('เงินลงทุน',b[4],'cost')+
+ '<div class="example">'+tr('Your first call','คำตอบแรกของคุณ')+' · '+answers[guess]+'<br><b>'+tr(guess===2?'You asked for the missing evidence.':guess===correct?'The filing confirms it.':'The filing changes the answer.',guess===2?'คุณเลือกขอหลักฐานที่ขาด':guess===correct?'งบยืนยันคำตอบของคุณ':'งบทำให้ต้องเปลี่ยนคำตอบ')+'</b></div>'+
+ row(tr('FCF a year earlier','FCF ไตรมาสเดียวกันปีก่อน'),money(f(a)))+
+ row(tr('Change in operating cash','การเปลี่ยนแปลงของเงินสดจากธุรกิจ'),money(b[3]-a[3]))+
+ row(tr('Change in CapEx','การเปลี่ยนแปลงของเงินลงทุน'),money(b[4]-a[4]))+
+ row(tr('Change in FCF','การเปลี่ยนแปลงของ FCF'),money(fc),fc<0?'warn':'')+
+ '<p>'+tr('One quarter cannot tell us whether these investments will pay off.','งบไตรมาสเดียวยังบอกไม่ได้ว่าเงินลงทุนนี้จะให้ผลตอบแทนคุ้มค่าหรือไม่')+'</p>'+source+go('Challenge the conclusion','ท้าทายข้อสรุป')
+ }
+ if(stage===3){
+ const breakEven=b[4]-b[3]
+ card.innerHTML=title+'<h2>'+tr('What would change the picture?','อะไรจะเปลี่ยนมุมมองได้?')+'</h2>'+
+ '<div class="example accent">'+(breakEven>0?tr('At unchanged CapEx, operating cash must rise by ','ถ้าเงินลงทุนเท่าเดิม เงินสดจากธุรกิจต้องเพิ่มอีก '):tr('At unchanged CapEx, operating cash could fall by ','ถ้าเงินลงทุนเท่าเดิม เงินสดจากธุรกิจลดลงได้อีก '))+'<b>'+money(Math.abs(breakEven))+'</b>'+tr(' to reach zero FCF. This scenario holds investment fixed.',' เพื่อให้ FCF เท่ากับศูนย์ เป็นสถานการณ์สมมติ')+'</div>'+
+ '<details open><summary>ลองท้าทายข้อสรุป 4 มุม</summary><p><b>Bull</b> · '+checks[i]+'</p><p><b>Bear</b> · ถ้ารายได้ชะลอ บริษัทลดการลงทุนได้เร็วแค่ไหน?</p><p><b>Auditor</b> · กำไรสุทธิ '+num(b[2])+' เทียบกับ CFO '+num(b[3])+' พันล้าน USD ส่วนต่างมาจากรายการใด?</p><p><b>Risk</b> · เงินสดสำรองพอชำระหนี้ที่จะครบกำหนดหรือไม่?</p></details>'+
+
+ go('Check the decision rules','ตรวจเกณฑ์ตัดสิน')
+ }
+ if(stage===4){
+ card.innerHTML=title+
+ '<div class="example"><small>DECISION</small><h2 class="warn">'+(audit.blocks.length?'ไม่ผ่านข้อบังคับ '+audit.blocks.join(', '):'รอหลักฐาน')+'</h2>ตรวจได้ ' +audit.count+' จาก 15 กฎ คะแนนที่ขาดข้อมูลแสดงเป็นช่วง ต้องผ่านข้อบังคับ ได้อย่างน้อย 7/10 และมีหลักฐานครอบคลุมตามน้ำหนักอย่างน้อย 90% ทุกด้าน<p>ยังไม่ยืนยันทั้ง 5 ความเสี่ยง ได้แก่ บัญชี การเปลี่ยนกำไรเป็นเงินสด สภาพคล่อง การเพิ่มหุ้น และธรรมาภิบาล จึงยังไม่ผ่าน แม้บางกฎได้คะแนนเต็ม</p>FCF ไตรมาสเดียวใช้ตั้งคำถาม ยังสรุปคุณภาพระยะยาวไม่ได้</div>'+
+ '<h2>ผลตรวจจากหลักฐานจริง</h2><p class="note">แตะแต่ละด้านเพื่อดูกฎ ★ ต้องผ่าน ตัวเลขในวงเล็บคือน้ำหนัก ช่วงคะแนนรวมกรณีข้อมูลที่ขาดผ่านทั้งหมด</p>'+audit.html+'<p class="note">งบหน่วยพันล้าน USD • ราคาปิดตาม Stock Analysis ยังไม่ได้ยืนยันการปรับแตกหุ้นทุกช่วง • <a href="https://fred.stlouisfed.org/series/SP500">S&amp;P 500</a></p>'+
+
+ '<div class="example accent"><b>'+tr('What to check next','หลักฐานที่ต้องตรวจต่อ')+'</b><p>'+tr('Check invested capital, debt and trailing earnings. Verify all five risk areas. Compare the next quarter’s operating cash and investment with this quarter.','ตรวจเงินลงทุน หนี้ กำไรย้อนหลัง และความเสี่ยงทั้งห้าด้าน เทียบเงินสดจากธุรกิจกับเงินลงทุนอีกครั้งเมื่องบไตรมาสหน้าออก')+'</p></div>'+source+
+ '<button class="go" onclick="i=(i+1)%data.length;stage=0;guess=null;render();window.scrollTo(0,0)">'+tr('Next case','กรณีถัดไป')+' · '+data[(i+1)%data.length][0]+' →</button>'+
+ '<button onclick="advance()">'+tr('Optional risk simulation','ทดลองความเสี่ยงด้วยคะแนนสมมติ')+'</button>'
+ }
+ if(stage===5){
  card.innerHTML=title+'<h1>ได้ 9 ทุกด้าน ผ่านไหม?</h1><p>ตัวอย่างสมมติ ไม่ใช่คะแนนหุ้นจริง สมมติว่าผ่านข้อบังคับและหลักฐานด้านคะแนนครบแล้ว เกณฑ์ขั้นต่ำคือ 7/10 ทุกด้าน</p>'+['คุณภาพธุรกิจ','การเติบโตและราคา','แนวโน้มราคา'].map(s=>row(s,'9/10')).join('')+'<h2>ลองเปลี่ยนผลตรวจความเสี่ยง</h2><p>สมมติว่าตรวจบัญชี กระแสเงินสด การเพิ่มหุ้น และธรรมาภิบาลผ่านแล้ว เหลือสภาพคล่องอีกข้อเดียว</p><div class="chips">'+['ตรวจแล้วผ่าน','ข้อมูลไม่พอ','มีความเสี่ยง'].map((s,j)=>'<button aria-pressed="'+(risk===j)+'" onclick="risk='+j+';render();document.getElementById(\'verdict\').scrollIntoView({block:\'nearest\'})">'+s+'</button>').join('')+'</div><div id="verdict"><h2 class="'+(risk?'warn':'')+'">'+['ผ่านเพื่อศึกษาต่อ','รอหลักฐาน','ไม่ผ่าน • ทบทวนความเสี่ยง'][risk]+'</h2><p>'+['ครบทุกเกณฑ์ในตัวอย่างนี้ ยังต้องพิจารณาก่อนลงทุน','ยังยืนยันไม่ได้ว่ามีเงินพอจ่ายหนี้ระยะสั้น จึงต้องดูเงินสดและกำหนดชำระหนี้ก่อน','แม้ได้ 9 ทุกด้าน แต่หากเงินสดไม่พอจ่ายหนี้ที่ใกล้ครบกำหนด คะแนนก็ชดเชยความเสี่ยงนี้ไม่ได้'][risk]+'</p></div>'+next('กลับไปลองหุ้นตัวอื่น')
  }
+
+ if(stage>0)card.insertAdjacentHTML('beforeend','<p><button onclick="stage--;render();window.scrollTo(0,0)">← '+tr('Back','ย้อนกลับ')+'</button></p>')
 }
-function advance(){stage=(stage+1)%3;risk=1;render();window.scrollTo(0,0)}
+function advance(){stage=(stage+1)%6;risk=1;render();window.scrollTo(0,0)}
 reset.onclick=()=>{i=2;stage=0;render();window.scrollTo(0,0)}
 render()
 </script><script src="language.js"></script></body></html>

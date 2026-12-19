@@ -2,7 +2,7 @@
  
 **[ดาวน์โหลดเดโม ZIP](https://github.com/choaalpha-lang/kag-us-stock-intelligence/archive/refs/heads/main.zip)** แล้วแตกไฟล์และเปิด `index.html` ในเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรมเพิ่ม
 
-[เปิดเดโม](https://choaalpha-lang.github.io/kag-us-stock-intelligence/) เลือกหุ้น → เปรียบเทียบตัวอย่าง RAG กับ KAG → แตะกราฟดูที่มาของตัวเลข → ตรวจ G01 และ M01 → ทดลองความเสี่ยงด้วยคะแนนสมมติ แผนภาพใช้ความสัมพันธ์ที่เขียนไว้ล่วงหน้าและสูตรในเบราว์เซอร์ ไม่มีการเรียกโมเดลหรือฐานข้อมูลกราฟ และไม่ได้วัดประสิทธิภาพสองระบบ
+[เปิด Case-based Evaluation](https://choaalpha-lang.github.io/kag-us-stock-intelligence/) เลือกหุ้นและลองตอบว่าเงินสดจากธุรกิจเพียงพอสำหรับการลงทุนหรือไม่ จากนั้นตรวจงบ เชื่อมโยงตัวเลข เจาะข้อค้นพบ ท้าทายข้อสรุป และตรวจเกณฑ์ตัดสิน ผลทดลองโมเดลเดิมเก็บไว้ใน [experiment.js](experiment.js) และ [benchmark.py](benchmark.py) เพื่อการตรวจสอบย้อนหลัง
 
 เปิด index.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN และ AAPL จาก SEC 10-Q และ 10-K รายไตรมาส พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
 
@@ -27,7 +27,7 @@ Momentum:
 
 
 ## Data refresh
-Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep language.js, experiment.js and market.js beside both pages. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
+Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep language.js and market.js beside both pages. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
 
 ## ทดลองโมเดลในเครื่อง
 

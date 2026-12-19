@@ -324,10 +324,10 @@ function apply(node,key,value,write){
 }
 function translate(node){
  if(node.nodeType===3){
-  if(!node.parentElement?.closest('script,style,textarea,#languages'))apply(node,'text',node.data,v=>node.data=v)
+  if(!node.parentElement?.closest('script,style,textarea,.dual,#languages'))apply(node,'text',node.data,v=>node.data=v)
   return
  }
- if(node.nodeType!==1||node.matches('script,style,textarea,#languages'))return
+ if(node.nodeType!==1||node.matches('script,style,textarea,.dual,#languages'))return
  for(const a of ['placeholder','title','aria-label'])if(node.hasAttribute(a))apply(node,a,node.getAttribute(a),v=>node.setAttribute(a,v))
  for(const child of node.childNodes)translate(child)
 }
