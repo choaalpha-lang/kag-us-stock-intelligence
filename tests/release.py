@@ -19,7 +19,7 @@ with sync_playwright() as p:
         t=b.new_page(viewport={'width':width,'height':800})
         t.set_default_timeout(2000)
         t.on('pageerror',lambda e:errors.append(str(e)))
-        t.route('https://test.local/**',lambda route:route.fulfill(path=root/route.request.url.split('test.local/')[1]))
+        t.route('https://test.local/**',lambda route:route.fulfill(path=root/route.request.url.split('test.local/')[1].split('?')[0]))
         def go(page):
             t.goto('https://test.local/'+page+'.html')
             assert t.get_attribute('html','lang')==lang
@@ -123,3 +123,23 @@ with sync_playwright() as p:
                 assert bool(re.search('Eligible|still supported|ผ่านเกณฑ์|ยังมีเหตุผล',t.inner_text('#decision')))==ok,t.inner_text('#decision')
         layout()
         print('PASS',width,lang)
+
+    # Simulate an older cached bank bundle and mobile touch navigation.
+    mobile=b.new_page(is_mobile=True,has_touch=True,viewport={'width':360,'height':800})
+    def serve(route):
+        url=route.request.url.split('test.local/')[1]
+        if url=='banks.js':
+            route.fulfill(content_type='text/javascript',body='const bankView=()=>true')
+        else:
+            route.fulfill(path=root/url.split('?')[0])
+    mobile.route('https://test.local/**',serve)
+    mobile.on('pageerror',lambda error:errors.append(str(error)))
+    mobile.set_default_timeout(3000)
+    for start,n in [('thai-banks',8),('case',5)]:
+        mobile.goto('https://test.local/index.html#'+start)
+        mobile.wait_for_function('n=>document.querySelectorAll("#stocks button").length===n && !document.querySelector(".versus")',arg=n)
+        mobile.locator('.views:not(#markets) a:last-child').tap()
+        mobile.wait_for_selector('.versus .twocol')
+        assert mobile.locator('#stocks button').count()==n
+        assert not errors,errors
+    print('PASS touch with stale banks.js cache')

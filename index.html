@@ -33,14 +33,14 @@ html[lang=en] .dual [lang=th],html[lang=th] .dual [lang=en]{display:none}
 .thaiBanks footer a,.thaiBanks footer:last-of-type{display:none}.views a{text-align:center}@media(max-width:440px){.views a{font-size:13px}.thaiBanks #stocks button{font-size:12px;padding-inline:1px}}
 .thaiBanks #stocks{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.thaiBanks #stocks button{padding:8px 2px;font-size:14px}.thaiBanks .line{gap:6px}
 #markets[hidden]{display:none}#markets a{border-radius:24px;font-size:14px}#markets a[aria-current=page]{background:#c2dbff}
-</style><link rel="stylesheet" href="usability.css"><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
+</style><link rel="stylesheet" href="usability.css?v=5acbb99a73"><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
 <nav><img class="ag-logo" src="brand/logo.svg" alt="AlphaGraph"><small>US & THAI EQUITIES</small></nav><div class="ag-tag dual"><span lang="en">Connect the Dots. Challenge the Thesis. <em>Discover Alpha.</em></span><span lang="th">เชื่อมโยงหลักฐาน ท้าทายสมมติฐาน <em>ค้นหาโอกาสสร้างผลตอบแทนส่วนเกิน</em></span></div>
 <div class="views"><a href="#case"><span class="dual"><span lang="en">US stocks</span><span lang="th">หุ้นสหรัฐ</span></span></a><a href="#thai-banks"><span class="dual"><span lang="en">Thai banks</span><span lang="th">ธนาคารไทย</span></span></a><a href="#rag-vs-kag">RAG vs KAG</a></div><div id="markets" class="views" hidden><a href="#rag-vs-kag"><span class="dual"><span lang="en">US stocks</span><span lang="th">หุ้นสหรัฐ</span></span></a><a href="#rag-vs-kag-th"><span class="dual"><span lang="en">Thai banks</span><span lang="th">ธนาคารไทย</span></span></a></div><div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
 <div class="chips" id="stocks" style="margin-top:10px"></div>
 <main id="card" aria-live="polite"></main>
 <footer><a href="compare.html">เทียบหุ้น 5 ตัว</a><a href="screen.html">ประเมินเองแบบเต็ม</a><button id="reset">เริ่มใหม่ ↺</button></footer>
 <footer><p>เปรียบเทียบไตรมาสเดียวกันปีก่อน • ราคาปิดตามวันที่แสดง • กรณีศึกษาเพื่อเรียนรู้ ยังไม่ผ่านการทดสอบย้อนหลังและไม่ใช่คำแนะนำซื้อขาย</p></footer>
-<script src="banks.js"></script><script src="market.js"></script><script src="evidence.js"></script><script>
+<script src="banks.js?v=b17af00a00"></script><script src="market.js"></script><script src="evidence.js?v=8dc1f6b6b5"></script><script>
 
 const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple']
 const checks=['รายได้จาก Cloud จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน']
@@ -306,4 +306,4 @@ new MutationObserver(focusStep).observe(card,{childList:true})
 function advance(){stage=(stage+1)%6;risk=1;render();window.scrollTo(0,0)}
 reset.onclick=()=>{if(bankView()||thaiComparison()){bankTopic=1;bankIndex=0;bankAnswers=[];bankMove(0);return}question=0;guess=review=null;i=2;stage=0;render();window.scrollTo(0,0)}
 render()
-</script><script src="language.js"></script></body></html>
+</script><script src="language.js?v=ebeb237780"></script></body></html>
