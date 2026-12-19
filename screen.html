@@ -1,5 +1,5 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <title>KAG US Stock Intelligence</title>
 <style>
 body{margin:auto;max-width:990px;padding:4vw;background:#eff3f5;color:#142e40;font:16px/1.6 system-ui}
@@ -12,7 +12,8 @@ aside{position:sticky;top:0;background:#cbf4e7;box-shadow:0 4px 14px #17384816;p
 b{color:#09584d}output{font-weight:bold}label{display:block;margin:8px 0}
 @media(max-width:760px){.row{grid-template-columns:1fr 1fr}.row span{grid-column:1/-1}aside{font-size:14px}}
 @media print{aside{position:static}button{display:none}.row{break-inside:avoid}}
-</style>
+#languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}#languages button{padding:6px 14px;min-height:40px;font:600 15px system-ui;border:1px solid #37967a;background:#102d40;color:white;cursor:pointer;border-radius:10px}#languages [aria-pressed=true]{background:#9df4c9;color:#082d24}body{overflow-wrap:anywhere}html[lang=en] .chips button{font-size:clamp(12px,3.5vw,15px)}html[lang=en] .pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}html[lang=en] .node{height:100%}
+</style><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
 <header><a href="index.html" style="color:white">← เดโม</a><br><small>RESEARCH WORKBENCH  /  PILOT 0.1</small><h1>KAG US Stock Intelligence</h1>
 ประเมินทีละบริษัท • ทำงานในเครื่อง • ไม่มีการบันทึกข้อมูลโดยแอป</header>
 <section><input placeholder="Ticker" aria-label="Ticker"> ณ วันที่ <input type=date id=cut>
@@ -79,4 +80,4 @@ function update(){
 }
 document.oninput=update
 update()
-</script></html>
+</script><script src="language.js"></script></body></html>

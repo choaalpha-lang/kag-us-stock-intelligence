@@ -27,7 +27,7 @@ Momentum:
 
 
 ## Data refresh
-Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep experiment.js and market.js beside both pages. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
+Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep language.js, experiment.js and market.js beside both pages. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
 
 ## ทดลองโมเดลในเครื่อง
 

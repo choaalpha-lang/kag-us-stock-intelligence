@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KAG Stock Intelligence • ลองเทียบ RAG กับ KAG</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:20px;max-width:790px;background:radial-gradient(ellipse at top right,#12433e,transparent 55%),#08161d;color:#f3f7f7;font:17px/1.55 system-ui;min-height:100vh}
@@ -13,7 +13,8 @@ main{background:#10242ef5;border:1px solid #34515b;border-radius:24px;padding:cl
 .warn{color:#ffbe8a}.go{display:block;width:100%;margin-top:20px}footer{font-size:14px}summary{cursor:pointer;margin:14px 0}details{font-size:15px;color:#c1d0d5}
 @media(max-width:480px){body{padding:14px;font-size:16px}.chips{gap:4px}.chips button{font-size:13px}nav{padding-bottom:10px}}
 .example{margin:14px 0;background:#071920;border-radius:14px;padding:16px;border-left:3px solid #7998ae}.accent{background:#153b39;border-color:#89efc7}.example strong{font-size:17px;color:#ffdcab}.note{font-size:14px}.graph{text-align:center}.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}.market{border-top:1px dashed #527177;margin-top:18px;padding-top:18px}.edge{display:block;font-size:14px;color:#bce0e5;padding:6px}.node{min-width:0;padding:10px 5px;font-size:15px;width:100%;max-width:265px}.node b{font-size:19px}.node[aria-pressed=true] b{color:#103832}.go{margin:15px 0}h1{font-size:clamp(27px,5vw,40px)}
-</style>
+#languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}#languages button{padding:6px 14px;min-height:40px;font:600 15px system-ui;border:1px solid #37967a;background:#102d40;color:white;cursor:pointer;border-radius:10px}#languages [aria-pressed=true]{background:#9df4c9;color:#082d24}body{overflow-wrap:anywhere}html[lang=en] .chips button{font-size:clamp(12px,3.5vw,15px)}html[lang=en] .pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}html[lang=en] .node{height:100%}
+</style><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
 <nav><b>◈ KAG Stock Intelligence</b><small>DEMO</small></nav>
 <div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
 <div class="chips" id="stocks" style="margin-top:10px"></div>
@@ -126,4 +127,4 @@ function render(){
 function advance(){stage=(stage+1)%3;risk=1;render();window.scrollTo(0,0)}
 reset.onclick=()=>{i=2;stage=0;render();window.scrollTo(0,0)}
 render()
-</script></html>
+</script><script src="language.js"></script></body></html>
