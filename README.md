@@ -55,3 +55,8 @@ Run `python3 tests/calendar_check.py` after installing the refresh dependencies.
 ## V1.5 · Evidence coverage
 
 [Decision view](https://choaalpha-lang.github.io/kag-us-stock-intelligence/#decision) shows the weight of known results, including failures, divided by the total possible rule weight (30). A warning appears if any category has less than 90% coverage. All mandatory checks, category thresholds and the separate risk review remain binding. This number has no calibrated relationship to forecast accuracy or future returns.
+## Thai banks
+
+[Open the Thai bank case study](https://choaalpha-lang.github.io/kag-us-stock-intelligence/#thai-banks). Select BBL, KBANK, KTB, SCB, TTB, KKP, TISCO or BAY. Stock Analysis quarterly income statements cover Q3 2025 and Q3 2026 in THB millions. The closing price on 18 December 2026 is shown for context. These historical examples are separate from the US refresh job.
+
+Provision burden is provision for loan losses divided by the difference between revenues before loan losses and total non-interest expense. This illustrative ratio uses rounded inputs and does not measure NPL coverage. Each case links to its statement and price history. Listed groups can have different business mixes.

@@ -74,6 +74,22 @@ with sync_playwright() as p:
            return [4,9,10].every(k=>r.rules[k][2]===null)&&!r.html.includes('Infinity')
         }""")
         assert t.evaluate("""()=>{data[2][8].price.status='stale'; return scan(2).rules.slice(8).every(r=>r[2]===null)}""")
+        t.click('a[href="#thai-banks"]')
+        t.wait_for_selector('.thaiBanks')
+        for i,ticker in enumerate(['BBL','KBANK','KTB','SCB','TTB','KKP','TISCO','BAY']):
+            t.locator('#stocks button').nth(i).click()
+            assert ticker in t.inner_text('main')
+            for step in range(5):
+                assert t.evaluate('bankStep')==step
+                layout()
+                assert len(t.locator('main a').all())==2
+                if lang=='en':assert not re.search('[ก-๛]',t.inner_text('main').replace('฿',''))
+                if step<2:t.locator('.outcome button').nth(i%(3-step)).click()
+                else:t.click('main .go')
+        t.click('#reset')
+        t.click('a[href="#case"]')
+        t.wait_for_selector('body:not(.thaiBanks) #stocks button')
+        assert t.locator('#stocks button').first.inner_text()=='MSFT'
         go('compare')
         t.locator('#range').evaluate("e=>{e.value=-30;e.dispatchEvent(new Event('input'))}")
         t.click('#cash')

@@ -21,3 +21,4 @@
 !brand/
 !brand/*.png
 !brand/*.svg
+!banks.js
