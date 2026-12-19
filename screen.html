@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <title>KAG US Stock Intelligence</title>
 <style>
 body{margin:auto;max-width:990px;padding:4vw;background:#eff3f5;color:#142e40;font:16px/1.6 system-ui}
@@ -13,12 +13,31 @@ b{color:#09584d}output{font-weight:bold}label{display:block;margin:8px 0}
 @media(max-width:760px){.row{grid-template-columns:1fr 1fr}.row span{grid-column:1/-1}aside{font-size:14px}}
 @media print{aside{position:static}button{display:none}.row{break-inside:avoid}}
 #languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}#languages button{padding:6px 14px;min-height:40px;font:600 15px system-ui;border:1px solid #37967a;background:#102d40;color:white;cursor:pointer;border-radius:10px}#languages [aria-pressed=true]{background:#9df4c9;color:#082d24}body{overflow-wrap:anywhere}html[lang=en] .chips button{font-size:clamp(12px,3.5vw,15px)}html[lang=en] .pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}html[lang=en] .node{height:100%}
-</style><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
+
+html[lang=en] .dual [lang=th],html[lang=th] .dual [lang=en]{display:none}
+.settings{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.settings>div{max-width:100%}
+.settings label{font-weight:600}
+[aria-invalid=true]{border:2px solid #973812}
+:focus-visible{outline:3px solid #12675e;outline-offset:3px}
+header :focus-visible{outline-color:#59e0be}
+.error{color:#892d0b;grid-column:1/-1;font-size:.94rem}
+.row .help{display:block;font-size:.88rem;margin-top:4px;color:#3d5466}
+</style><link rel="stylesheet" href="usability.css"><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
 <header><a href="index.html" style="color:white">← เดโม</a><br><small>RESEARCH WORKBENCH  /  PILOT 0.1</small><h1>KAG US Stock Intelligence</h1>
 ประเมินทีละบริษัท • ทำงานในเครื่อง • ไม่มีการบันทึกข้อมูลโดยแอป</header>
-<section><input placeholder="Ticker" aria-label="Ticker"> ณ วันที่ <input type=date id=cut>
+<section>
+<div class="settings">
+<div><label for="ticker" class="dual"><span lang="en">Ticker</span><span lang="th">สัญลักษณ์หุ้น</span></label>
+<input id="ticker" placeholder="Ticker" required pattern=".*\S.*" aria-describedby="ticker-error"></div>
+<div><label for="cut" class="dual"><span lang="en">As of (New York date)</span><span lang="th">วันที่ประเมิน (เวลานิวยอร์ก)</span></label>
+<input type="date" id="cut" required aria-describedby="cut-error"></div>
+<div><label for="mode" class="dual"><span lang="en">Assessment mode</span><span lang="th">โหมดประเมิน</span></label>
+<select id=mode><option>คัดกรองใหม่</option><option>ทบทวน Thesis</option></select></div>
+</div>
+<div class="dual error" id="ticker-error" hidden><span lang="en">Enter a ticker symbol.</span><span lang="th">กรุณาระบุสัญลักษณ์หุ้น</span></div>
+<div class="dual error" id="cut-error" hidden><span lang="en">Choose today or an earlier date in New York.</span><span lang="th">กรุณาเลือกวันนี้หรือวันก่อนหน้า ตามเวลานิวยอร์ก</span></div>
 <label><input type=checkbox id=scope> ยืนยันว่าเป็นธุรกิจทั่วไปที่มีกำไร ตัวหารและประวัติราคาใช้ได้ ไม่ใช่กลุ่มการเงิน ประกัน หรือ REIT</label>
-<select id=mode><option>คัดกรองใหม่</option><option>ทบทวน Thesis</option></select>
 <button onclick="location.reload()">เริ่มใหม่</button></section>
 <aside aria-live=polite><b id=decision></b><div id=scores></div></aside>
 <section>กรอกค่าที่ตรวจแล้ว พร้อม URL สาธารณะของ SEC งบการเงิน หรือข้อมูลตลาด และวันที่เผยแพร่แต่ละรายการ เว้นว่างเมื่อหลักฐานขัดกันหรือไม่พอ ระบบตรวจรูปแบบเท่านั้น โปรดตรวจเนื้อหาเอง
@@ -31,7 +50,10 @@ b{color:#09584d}output{font-weight:bold}label{display:block;margin:8px 0}
 <p id=why></p>เกณฑ์ทดลอง ยังไม่ได้ทดสอบย้อนหลัง ใช้เพื่อศึกษาต่อเท่านั้น ไม่มีการส่งคำสั่งซื้อขาย</section>
 <script>
 const rules={"version":"pilot-0.1","scope":"nonfinancial_operating","min_score":7,"min_coverage_pct":90,"required_modules":["quality","growth","momentum"],"required_red_flags":["accounting","cash_conversion","liquidity","dilution","governance"],"modules":{"quality":[{"id":"Q01","metric":"roic_5y_avg_pct","op":">=","threshold":15,"weight":3,"critical":true},{"id":"Q02","metric":"fcf_positive_years_5y","op":"==","threshold":5,"weight":3,"critical":true},{"id":"Q03","metric":"net_debt_ebitda","op":"<=","threshold":2,"weight":2,"critical":true},{"id":"Q04","metric":"cfo_ni","op":">=","threshold":0.9,"weight":2,"critical":false}],"growth":[{"id":"G01","metric":"revenue_yoy_pct","op":">=","threshold":10,"weight":3,"critical":true},{"id":"G02","metric":"diluted_eps_yoy_pct","op":">=","threshold":10,"weight":3,"critical":false},{"id":"G03","metric":"revenue_cagr_3y_pct","op":">=","threshold":10,"weight":2,"critical":true},{"id":"G04","metric":"pe_to_growth","op":"<=","threshold":2,"weight":2,"critical":true}],"momentum":[{"id":"M01","metric":"close_over_ma50","op":"==","threshold":1,"weight":2,"critical":true},{"id":"M02","metric":"ma50_over_ma150","op":"==","threshold":1,"weight":1,"critical":false},{"id":"M03","metric":"ma150_over_ma200","op":"==","threshold":1,"weight":1,"critical":false},{"id":"M04","metric":"ma200_slope_positive","op":"==","threshold":1,"weight":1,"critical":false},{"id":"M05","metric":"close_over_week30","op":"==","threshold":1,"weight":2,"critical":true},{"id":"M06","metric":"week30_slope_positive","op":"==","threshold":1,"weight":1,"critical":false},{"id":"M07","metric":"relative_strength_6m_positive","op":"==","threshold":1,"weight":2,"critical":true}]}}
-const names=['ROIC เฉลี่ย 5 ปี %','จำนวนปี FCF บวกใน 5 ปี','Net debt / EBITDA','CFO / กำไรสุทธิ','Revenue YoY %','Diluted EPS YoY %','Revenue CAGR 3 ปี %','Trailing PEG','Close > MA50','MA50 > MA150','MA150 > MA200','MA200 สูงขึ้นใน 20 วัน','Close > MA30 สัปดาห์','MA30 สัปดาห์สูงขึ้นใน 4 สัปดาห์','ผลตอบแทน 6 เดือน > S&P 500']
+const dual=(en,th)=>'<span class="dual"><span lang="en">'+en+'</span><span lang="th">'+th+'</span></span>'
+const weeklyClose=dual('Last completed weekly close > 30-week MA','ราคาปิดสัปดาห์ล่าสุดที่จบแล้ว > ค่าเฉลี่ย 30 สัปดาห์')
+const relativeStrength=dual('26-week return > S&amp;P 500 return','ผลตอบแทน 26 สัปดาห์ > ผลตอบแทน S&amp;P 500')
+const names=['ROIC เฉลี่ย 5 ปี %','จำนวนปี FCF บวกใน 5 ปี','Net debt / EBITDA','CFO / กำไรสุทธิ','Revenue YoY %','Diluted EPS YoY %','Revenue CAGR 3 ปี %','Trailing PEG','Close > MA50','MA50 > MA150','MA150 > MA200','MA200 สูงขึ้นใน 20 วัน',weeklyClose,'MA30 สัปดาห์สูงขึ้นใน 4 สัปดาห์',relativeStrength]
 const flags=['Accounting','Cash conversion','Liquidity','Dilution','Governance']
 const groups={...rules.modules,'Volume • ข้อมูลประกอบ':[{id:'VOL',name:'ปริมาณซื้อขาย / เฉลี่ย 50 วันก่อนหน้า'}],'Independent Red Flag Gate':flags.map(name=>({name,id:name,risk:true}))}
 function options(items){return '<select><option value="">ไม่ทราบ</option>'+items.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>'}
@@ -46,22 +68,60 @@ for(const [title,list] of Object.entries(groups)){
  row.innerHTML='<span>'+(a.name||a.id+' '+names.shift()+(trend?'':' '+a.op+' '+a.threshold)+' ('+a.weight+')'+(a.critical?' ★':''))+'</span>'+
  (a.risk?options(['พบความเสี่ยง','ตรวจแล้วผ่าน']):trend?options(['ไม่ใช่','ใช่']):'<input type=number step=any placeholder="ค่า">')+
  '<input type=url placeholder="https://…"><input type=date title="วันที่เผยแพร่"><output>?</output>'
+ if(a.id==='M07'){
+  row.firstElementChild.insertAdjacentHTML('beforeend','<span id="rs-help" class="help">'+dual(
+   'Use the same trading dates for the stock and index. Start at the last common session on or before 182 days before the ending close.',
+   'ใช้วันซื้อขายเดียวกันสำหรับหุ้นและดัชนี นับถอยหลัง 182 วันจากวันปิดสิ้นงวด หากวันนั้นไม่มีราคาทั้งคู่ ให้ถอยไปวันซื้อขายล่าสุดที่มีราคาครบทั้งสองรายการ')+'</span>')
+ }
  box.append(row)
  a.fields=[...row.children].slice(1)
+ if(a.id==='M07')a.fields[0].setAttribute('aria-describedby','rs-help')
+ const error=document.createElement('div')
+ error.id='error-'+a.id.replaceAll(' ','-')
+ error.className='error'
+ error.hidden=true
+ error.innerHTML=dual('Check the value, HTTPS source and publication date. Enter dates no later than the assessment date (New York time).','ตรวจสอบค่า แหล่งอ้างอิง HTTPS และวันเผยแพร่ ระบุวันที่ไม่เกินวันประเมินตามเวลานิวยอร์ก')
+ row.append(error)
+ a.error=error
  a.fields.slice(0,3).forEach((el,i)=>el.setAttribute('aria-label',a.id+' '+['ค่า','URL','วันที่เผยแพร่'][i]))
  }}
 for(const t of ['Bull • ธุรกิจและมูลค่าที่รองรับ','Bear • กรณีผลลัพธ์ต่ำกว่าคาด','Auditor • ตรวจงบและกระแสเงินสด','Risk • เงื่อนไขยกเลิก Thesis และจังหวะเข้า']){
  notes.innerHTML+='<label>'+t+'<br><input style="width:100%" placeholder="เหตุผลและอ้างอิง"></label>'
 }
+const nyDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'})
+function mark(el,invalid,error){
+ el.setAttribute('aria-invalid',String(invalid))
+ if(invalid)el.setAttribute('aria-errormessage',error.id)
+ else el.removeAttribute('aria-errormessage')
+}
+ticker.addEventListener('change',()=>{ticker.value=ticker.value.trim()})
 function update(){
- let pass=scope.checked && verified.checked && [...notes.querySelectorAll('input')].every(x=>x.value.trim()),risk=false,summary=[],issues=[]
+ const today=nyDate.format(new Date())
+ cut.max=today
+ const cutOK=cut.validity.valid && !!cut.value
+ const tickerOK=!!ticker.value.trim()
+ for(const [el,ok] of [[cut,cutOK],[ticker,tickerOK]]){
+  const error=document.getElementById(el.id+'-error')
+  error.hidden=ok
+  mark(el,!ok,error)
+ }
+ let pass=cutOK && tickerOK && scope.checked && verified.checked && [...notes.querySelectorAll('input')].every(x=>x.value.trim()),risk=false,summary=[],issues=[]
  for(const [title,list] of Object.entries(groups)){
  let score=0,missing=0
  for(const a of list){
  const [v,u,d,o]=a.fields,n=Number(v.value)
- let known=v.value!==''&&Number.isFinite(n)&&u.validity.valid&&/^https:\/\/[^/]+\/.+/.test(u.value)&&d.value&&d.value<=cut.value
- if(a.id==='Q02')known=known&&Number.isInteger(n)&&n>=0&&n<=5
- if(a.id==='G04'||a.id==='VOL')known=known&&n>0
+ const active=v.value!==''||!!u.value||!!d.value||v.validity.badInput||d.validity.badInput
+ let valueOK=v.value!==''&&Number.isFinite(n)&&v.validity.valid
+ if(a.id==='Q02')valueOK=valueOK&&Number.isInteger(n)&&n>=0&&n<=5
+ if(a.id==='G04'||a.id==='VOL')valueOK=valueOK&&n>0
+ const urlOK=u.validity.valid&&/^https:\/\/[^/]+\/.+/.test(u.value)
+ d.max=cutOK?cut.value:today
+ const dateOK=!!d.value&&d.validity.valid
+ for(const [el,ok] of [[v,valueOK],[u,urlOK],[d,dateOK]])mark(el,active&&!ok,a.error)
+ const invalid=active&&!(valueOK&&urlOK&&dateOK)
+ a.error.hidden=!invalid
+ if(invalid)pass=false
+ const known=active&&!invalid&&cutOK
  const ok=known&&(a.op==='>='?n>=a.threshold:a.op==='<='?n<=a.threshold:n===(a.threshold??1))
  o.value=!known?'?':ok?'✓':'×'
  if(a.id==='VOL'){o.value=known?'•':'?';continue}

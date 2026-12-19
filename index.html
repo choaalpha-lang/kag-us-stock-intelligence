@@ -18,35 +18,41 @@ main{background:#10242ef5;border:1px solid #34515b;border-radius:24px;padding:cl
 html[lang=en] .dual [lang=th],html[lang=th] .dual [lang=en]{display:none}
 .steps{display:flex;gap:5px;margin:14px 0}.steps i{height:5px;flex:1;border-radius:5px;background:#314854}.steps .done{background:#8df0c2}
 .outcome{display:grid;gap:8px}.outcome button{text-align:left}.chart{background:#203943;border-radius:6px;margin:5px 0 18px}.chart div{height:12px;border-radius:6px;background:#8df0c2}.chart .cost{background:#ffbe8a}
-</style><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
-<nav><b>◈ KAG Stock Intelligence</b><small>CASE-BASED EVALUATION</small></nav>
+</style><link rel="stylesheet" href="usability.css"><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
+<nav><b>◈ KAG Stock Intelligence</b><small>CASE-BASED EVALUATION · V1.3</small></nav>
 <div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
 <div class="chips" id="stocks" style="margin-top:10px"></div>
 <main id="card" aria-live="polite"></main>
 <footer><a href="compare.html">เทียบหุ้น 5 ตัว</a><a href="screen.html">ประเมินเองแบบเต็ม</a><button id="reset">เริ่มใหม่ ↺</button></footer>
 <footer><p>เปรียบเทียบไตรมาสเดียวกันปีก่อน • ราคาปิดตามวันที่แสดง • กรณีศึกษาเพื่อเรียนรู้ ยังไม่ผ่านการทดสอบย้อนหลังและไม่ใช่คำแนะนำซื้อขาย</p></footer>
-<script src="market.js"></script><script>
+<script src="market.js"></script><script src="evidence.js"></script><script>
 
 const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple']
 const checks=['รายได้จาก Cloud จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน']
 function price(j){
- const [t,,,,[day,c,prev,ma]]=data[j]
- return '<p><b>'+t+' · $'+c.toFixed(2)+' ('+pct(100*(c/prev-1))+')</b><br>ราคาปิด USD '+day+' เทียบวันก่อนหน้า<br>'+(c>ma?'สูงกว่า':c<ma?'ต่ำกว่า':'เท่ากับ')+'ค่าเฉลี่ย 50 วัน ($'+ma.toFixed(2)+') · <a href="https://stockanalysis.com/stocks/'+t.toLowerCase()+'/history/" target="_blank" rel="noreferrer">ที่มา ↗</a></p>'
+ const t=data[j][0],[day,c,prev,ma]=data[j][4]||[]
+ if(![c,ma].every(v=>valid(v)&&v>0))return '<p>'+day+' · '+bilingual('Price or MA50 unavailable','รอราคาหรือ MA50')+'</p>'
+ return '<p><b>'+t+' · $'+num(c)+' ('+pct(rate(c,prev))+')</b><br>ราคาปิด USD '+day+' เทียบวันก่อนหน้า<br>'+(c>ma?'สูงกว่า':c<ma?'ต่ำกว่า':'เท่ากับ')+'ค่าเฉลี่ย 50 วัน ($'+num(ma)+') · <a href="https://stockanalysis.com/stocks/'+t.toLowerCase()+'/history/" target="_blank" rel="noreferrer">ที่มา ↗</a></p>'
 }
-function refs(j){return data[j][5].map(([form,d,u])=>'<a target="_blank" rel="noreferrer" href="'+u+'">SEC '+form+' · '+d+' ↗</a>').join('<br>')}
-let i=2,stage=0,risk=1,guess=null
-const pct=x=>(x>0?'+':'')+x.toFixed(1)+'%', num=x=>x.toFixed(2)
+let i=2,stage=0,risk=1,guess=null,review=null
+const valid=Number.isFinite
+const pct=x=>valid(x)?(x>0?'+':'')+x.toFixed(1)+'%':'—'
+const num=x=>valid(x)?x.toFixed(2):'—'
+const exact=x=>valid(x)?x.toFixed(3):'—'
+const rate=(x,y)=>valid(x)&&valid(y)&&y>0?100*(x-y)/y:null
 function scan(j){
- const [t,,, [a,b],[date,c,,m],,fin,extra]=data[j]
- const [years,flows,[ni,cfo],[start,end],[prev,eps]]=fin||[[],[],[],[],[]]
- const [m150,m200,old,wd,wc,w30,wOld,rs]=extra
- const growth=(b[1]/a[1]-1)*100, ratio=cfo/ni, eg=(eps/prev-1)*100, cg=(Math.cbrt(end/start)-1)*100
+ const [t,,, [a,b],quote,,fin,extra]=data[j], [date,c,,m]=quote||[]
+ const [years,flows,totals,sales,epsPair]=Array.from({length:5},(_,k)=>Array.isArray(fin?.[k])?fin[k]:[])
+ const [ni,cfo]=totals,[start,end]=sales,[prev,eps]=epsPair
+ const flags=freshness(j)
+ const [m150,m200,old,wd,wc,w30,wOld,rs]=extra||[]
+ const growth=rate(b[1],a[1]),ratio=valid(cfo)&&ni>0?cfo/ni:null,eg=rate(eps,prev),cg=start>0&&end>0?(Math.cbrt(end/start)-1)*100:null
  const pos=flows.filter(x=>x>0).length
  const spread=rs?100*(c/rs[1]-rs[3]/rs[2]):null
  const test=(x,y)=>num(x)+' เทียบ '+num(y)
  const rules=[
  ['Q01','ROIC เฉลี่ย 5 ปี ≥ 15%',null,'ต้องตรวจเงินลงทุนและภาษี',3],
- ['Q02','FCF บวกครบ 5 ปี',fin?pos===5:null,years.length?years[0].slice(0,4)+'–'+years[4].slice(0,4)+' • '+flows.map(num).join(', '):'',3],
+ ['Q02','FCF บวกครบ 5 ปี',fin?pos===5:null,years.length===5?String(years[0]).slice(0,4)+'–'+String(years[4]).slice(0,4)+' • '+flows.map(num).join(', '):'',3],
  ['Q03','หนี้สุทธิ / EBITDA ≤ 2',null,'ยังไม่ยืนยันองค์ประกอบหนี้',2],
  ['Q04','CFO / กำไร 4 ไตรมาส ≥ 0.9',ni>0?ratio>=.9:null,ni>0?num(cfo)+' ÷ '+num(ni)+' = '+num(ratio):'',2],
  ['G01','รายได้โต ≥ 10%',growth>=10,pct(growth),3],
@@ -57,25 +63,40 @@ function scan(j){
  ['M02','MA50 > MA150',m>m150,test(m,m150),1],
  ['M03','MA150 > MA200',m150>m200,test(m150,m200),1],
  ['M04','MA200 สูงกว่า 20 วันก่อน',m200>old,test(m200,old),1],
- ['M05','ปิดสัปดาห์ > ค่าเฉลี่ย 30 สัปดาห์',wc>w30,wd+' • '+test(wc,w30),2],
+ ['M05','ราคาปิดสัปดาห์ที่จบแล้ว > ค่าเฉลี่ย 30 สัปดาห์',wc>w30,wd+' • '+test(wc,w30),2],
  ['M06','ค่าเฉลี่ย 30 สัปดาห์สูงกว่า 4 สัปดาห์ก่อน',w30>wOld,test(w30,wOld),1],
- ['M07','ผลตอบแทน 6 เดือน > S&P 500',rs?spread>0:null,rs?rs[0]+' ถึง '+date+' ต่าง '+num(spread)+' จุด %':'รอข้อมูลดัชนีวันเดียวกัน',2]]
+ ['M07','ผลตอบแทน 26 สัปดาห์ > S&P 500',rs?spread>0:null,rs?rs[0]+' ถึง '+date+' ต่าง '+num(spread)+' จุด %':'รอข้อมูลดัชนีวันเดียวกัน',2]]
+ const positive=(...xs)=>xs.every(n=>valid(n)&&n>0)
+ const known=[false,years.length===5&&flows.length===5&&flows.every(valid),false,positive(ni)&&valid(ratio),
+ valid(growth),valid(eg),positive(start,end)&&valid(cg),false,
+ positive(c,m),positive(m,m150),positive(m150,m200),positive(m200,old),positive(wc,w30),positive(w30,wOld),
+ !!rs&&!!rs[0]&&positive(c,rs[1],rs[2],rs[3])&&valid(spread)]
+ rules.forEach((r,k)=>{
+  const stale=k<8?flags.sec:k<12?flags.price:k<14?flags.week:flags.index
+  if(!known[k]||stale){
+   r[2]=null
+   if(stale||![0,2,7].includes(k))r[3]='—'
+  }
+ })
  const critical=['Q01','Q02','Q03','G01','G03','G04','M01','M05','M07']
  const blocks=rules.filter(r=>critical.includes(r[0])&&r[2]===false).map(r=>r[0])
+ const pending=rules.filter(r=>critical.includes(r[0])&&r[2]==null).map(r=>r[0])
+ const coverage=[]
  const html=['Quality','Growth','Momentum'].map(name=>{
  const subset=rules.filter(r=>r[0][0]===name[0])
  const sum=v=>subset.reduce((s,r)=>s+(r[2]===v?r[4]:0),0)
  const missing=sum(null),points=sum(true)
+ coverage.push({name,weight:100-missing*10,points})
  return '<details><summary><b>'+name+'　'+points+(missing?'–'+(points+missing):'')+'/10</b> · ครอบคลุม '+(100-missing*10)+'%</summary>'+subset.map(([id,label,pass,value,weight])=>'<p>'+id+(critical.includes(id)?' ★ ':' ')+label+' ('+weight+')<br><b class="'+(pass?'':'warn')+'">'+(pass==null?'รอข้อมูล':pass?'ผ่าน':'ไม่ผ่าน')+'</b> · '+value+'</p>').join('')+'</details>'
  }).join('')
- return {html,count:rules.filter(r=>r[2]!=null).length,blocks}
+ return {rules,coverage,pending,html,count:rules.filter(r=>r[2]!=null).length,blocks}
 }
 
 function render(){
- const [t,date,url,[a,b]]=data[i],f=r=>r[3]-r[4],rev=pct(100*(b[1]/a[1]-1)),fc=f(b)-f(a)
+ const [t,date,url,[a,b]]=data[i],f=r=>r[3]-r[4],rev=pct(rate(b[1],a[1])),fc=f(b)-f(a)
  const row=(label,v,c='')=>'<div class="line">'+label+'<strong class="'+c+'">'+v+'</strong></div>'
  const next=label=>'<button class="go" onclick="advance()">'+label+' →</button>'
- const source='<details><summary>ดูวิธีคิดและงบ SEC</summary>ไตรมาสสิ้นสุด '+a[0]+' และ '+b[0]+' ตามลำดับ หน่วยพันล้านดอลลาร์<br>รายได้ '+num(a[1])+' → '+num(b[1])+'<br>เงินสดจากธุรกิจ '+num(a[3])+' → '+num(b[3])+'<br>เงินซื้อสินทรัพย์ '+num(a[4])+' → '+num(b[4])+'<br>เงินสดอิสระ (FCF) = เงินสดจากธุรกิจ − เงินซื้อสินทรัพย์ ก่อนหักเงินขายสินทรัพย์<br>FCF '+num(f(a))+' → '+num(f(b))+'<br>หากบริษัทแจ้งยอดสะสม ใช้ยอดสะสมหักงวดก่อนหน้าเพื่อหาเงินสดรายไตรมาส<br>'+refs(i)+'</details>'
+ const source=evidencePanel(i)
 
  const tr=(en,th)=>'<span class="dual"><span lang="en">'+en+'</span><span lang="th">'+th+'</span></span>'
  const levels=[['Evidence','หลักฐาน'],['Connections','เชื่อมโยง'],['Insight','ข้อค้นพบ'],['Challenge','ท้าทายข้อสรุป'],['Decision','ผลประเมิน']]
@@ -83,29 +104,32 @@ function render(){
  const title=stage===5?'<small>SIMULATION</small>':'<small>0'+(stage+1)+' / 05　'+tr(...levels[stage])+'</small><div class="steps">'+levels.map((_,k)=>'<i class="'+(k<=stage?'done':'')+'"></i>').join('')+'</div><small>'+names[i]+' · '+b[0]+'</small>'
  stocks.style.display=stage===5?'none':'flex'
  intro.innerHTML=stage===5?'บททดลองแยกจากข้อมูลงบจริง':tr('Choose a company. Follow the cash.','เลือกบริษัทแล้วตามดูเส้นทางเงินสด')
- stocks.innerHTML=data.map(([s],j)=>'<button aria-pressed="'+(i===j)+'" onclick="i='+j+';stage=0;guess=null;render()">'+s+'</button>').join('')
- const [,close,,ma]=data[i][4],growth=100*(b[1]/a[1]-1),trend=close>ma
- const insight=f(b)<0?'เงินสดจากธุรกิจขาดอีก '+num(-f(b))+' พันล้านดอลลาร์จึงจะพอจ่ายเงินลงทุน':'หลังลงทุนเหลือเงินสด '+num(f(b))+' พันล้านดอลลาร์'
+ stocks.innerHTML=data.map(([s],j)=>'<button aria-pressed="'+(i===j)+'" onclick="if(i==='+j+')return;i='+j+';stage=0;guess=review=null;render()">'+s+'</button>').join('')
+ const [,close,,ma]=data[i][4]||[],trend=close>ma
  const delta=(x)=>x===0?'คงเดิม':(x>0?'เพิ่ม ':'ลด ')+num(Math.abs(x))
  const graph=[
  ['รายได้',rev,'รายได้ '+num(a[1])+' → '+num(b[1])+' พันล้าน USD เทียบไตรมาสเดียวกันปีก่อน การรับรู้รายได้อาจเกิดก่อนรับเงิน'],
  ['เงินสดจากธุรกิจ',num(b[3]),'CFO '+delta(b[3]-a[3])+' พันล้าน USD เทียบปีก่อน ดูการเก็บหนี้ลูกค้าและเงินทุนหมุนเวียนประกอบ'],
  ['เงินลงทุน',num(b[4]),'CapEx '+delta(b[4]-a[4])+' พันล้าน USD เทียบปีก่อน เป็นเงินซื้อสินทรัพย์ก่อนหักเงินขายสินทรัพย์'],
- ['เงินสดอิสระ',num(f(b)),num(b[3])+' − '+num(b[4])+' = '+num(f(b))+' พันล้าน USD • FCF ปีก่อน '+num(f(a))+' ตัวเลขปัดเศษหลังคำนวณ'],
- ['ราคาปิด','$'+num(close),'เทียบ MA50 ที่ $'+num(ma)+' ณ '+data[i][4][0]+' ส่วนต่าง '+pct(100*(close/ma-1))+' ราคานี้เกิดหลังวันสิ้นงบ'],
- ['แนวโน้ม',trend?'เหนือ MA50':'≤ MA50','M01 กำหนดให้ราคาปิดสูงกว่าค่าเฉลี่ย 50 วัน ยังต้องตรวจเส้นเฉลี่ยระยะยาวและผลตอบแทนเทียบ S&P 500']
+ ['เงินสดอิสระ',num(f(b)),exact(b[3])+' − '+exact(b[4])+' = '+exact(f(b))+' พันล้าน USD • FCF ปีก่อน '+num(f(a))+' ตัวเลขปัดเศษหลังคำนวณ'],
+ ['ราคาปิด','$'+num(close),'เทียบ MA50 ที่ $'+num(ma)+' ณ '+data[i][4]?.[0]+' ส่วนต่าง '+pct(rate(close,ma))+' ราคานี้เกิดหลังวันสิ้นงบ'],
+ ['แนวโน้ม',!valid(ma)||!valid(close)?'—':trend?'เหนือ MA50':'≤ MA50','M01 กำหนดให้ราคาปิดสูงกว่าค่าเฉลี่ย 50 วัน ยังต้องตรวจเส้นเฉลี่ยระยะยาวและผลตอบแทนเทียบ S&P 500']
  ]
  const node=k=>'<button class="node" data-k="'+k+'" aria-pressed="'+(k===3)+'">'+graph[k][0]+'<br><b>'+graph[k][1]+'</b></button>'
 
  const answers=[tr('Yes, cash covered investment','พอจ่ายเงินลงทุน'),tr('No, there was a shortfall','ไม่พอจ่ายเงินลงทุน'),tr('I need the investment figure','ขอดูยอดลงทุนก่อน')]
  const correct=f(b)>=0?0:1
  const summary=tr('Cash flow after investment','เงินสดหลังหักเงินลงทุน')
- const money=n=>(n<0?'−':'')+'$'+num(Math.abs(n))+'B'
+ const money=n=>!valid(n)?'—':(n<0?'−':'')+'$'+num(Math.abs(n))+'B'
  const audit=scan(i)
+ if(![a[3],a[4],b[3],b[4]].every(valid)&&stage<4){
+  card.innerHTML=title+'<h2>'+tr('Cash-flow evidence incomplete','หลักฐานกระแสเงินสดไม่ครบ')+'</h2>'+source+'<button onclick="stage=4;render()">'+tr('See rules','ดูผลกฎ')+'</button>'
+  return
+ }
  if(stage===0){
  card.innerHTML=title+'<h1>'+t+' · '+tr('Revenue','รายได้')+' <b>'+rev+'</b><br>'+tr('Did operating cash cover investment?','เงินสดจากธุรกิจพอลงทุนไหม?')+'</h1>'+
- row(tr('Operating cash flow','เงินสดจากธุรกิจ'),money(b[3]))+price(i)+
- '<p>'+tr('Make a first call. We will check it against the filing.','ลองเลือกคำตอบเบื้องต้น แล้วตรวจด้วยงบจริง')+'</p><div class="outcome">'+answers.map((x,k)=>'<button onclick="guess='+k+';advance()">'+x+' →</button>').join('')+'</div>'
+ row(tr('Operating cash flow','เงินสดจากธุรกิจ'),money(b[3]))+price(i)+statusPanel(i)+
+ '<p>'+tr('Make a first call. We will check it against the filing.','ลองเลือกคำตอบเบื้องต้น แล้วตรวจด้วยงบจริง')+'</p><div class="outcome">'+answers.map((x,k)=>'<button onclick="guess='+k+';review=null;advance()">'+x+' →</button>').join('')+'</div>'
  }
  if(stage===1){
  card.innerHTML=title+'<h2>'+summary+'</h2>'+
@@ -114,7 +138,7 @@ function render(){
  '<p class="note">แตะกล่องเพื่อดูที่มา • งบหน่วยพันล้าน USD</p>'+
  '<div class="graph">'+node(0)+'<span class="edge">↓ เทียบกับเงินที่รับและจ่ายจริง</span><div class="pair">'+node(1)+' − '+node(2)+'</div><span class="edge">↓ หักเงินลงทุน</span>'+node(3)+'<div class="pair market">'+node(4)+' → '+node(5)+'</div></div>'+
  '<div class="example accent" id="trace" aria-live="polite">'+graph[3][2]+'</div>'+source+
- go('See what changed','ดูว่าอะไรเปลี่ยนไป')
+ '<h3>'+tr('Now that you know CapEx, did operating cash cover it?','เมื่อเห็นยอดลงทุนแล้ว เงินสดจากธุรกิจพอจ่ายหรือไม่?')+'</h3><div class="outcome">'+answers.slice(0,2).map((x,k)=>'<button aria-pressed="'+(review===k)+'" onclick="review='+k+';advance()">'+x+' →</button>').join('')+'</div>'
  card.querySelectorAll('.node').forEach(el=>el.onclick=()=>{
   card.querySelectorAll('.node').forEach(n=>n.setAttribute('aria-pressed',n===el))
   const item=graph[Number(el.dataset.k)]
@@ -126,7 +150,7 @@ function render(){
  const bar=(label,n,style)=>row(label,money(n))+'<div class="chart"><div class="'+style+'" style="width:'+100*Math.max(0,n)/Math.max(1,b[3],b[4])+'%"></div></div>'
  card.innerHTML=title+'<h1>'+tr(correct?'Investment exceeded operating cash by ':'Cash left after investment was ',correct?'เงินลงทุนเกินเงินสดจากธุรกิจ ':'เงินสดหลังหักเงินลงทุนเหลือ ')+'<b>'+money(Math.abs(f(b)))+'</b></h1>'+
  bar('เงินสดจากธุรกิจ',b[3],'')+bar('เงินลงทุน',b[4],'cost')+
- '<div class="example">'+tr('Your first call','คำตอบแรกของคุณ')+' · '+answers[guess]+'<br><b>'+tr(guess===2?'You asked for the missing evidence.':guess===correct?'The filing confirms it.':'The filing changes the answer.',guess===2?'คุณเลือกขอหลักฐานที่ขาด':guess===correct?'งบยืนยันคำตอบของคุณ':'งบทำให้ต้องเปลี่ยนคำตอบ')+'</b></div>'+
+ '<div class="example">'+tr('First call','ก่อนดูงบ')+' · '+answers[guess]+'<br>'+tr('With evidence','หลังดูงบ')+' · '+answers[review]+'<p>'+tr('The first screen lacked CapEx. Only the filing lets us check the answer.','ขั้นแรกยังขาด CapEx ต้องดูงบก่อนจึงตรวจคำตอบได้')+'</p><b>'+tr(review===correct?'Correct after checking the filing.':'Check the subtraction again.',review===correct?'คำตอบหลังดูงบถูกต้อง':'ลองตรวจผลลบอีกครั้ง')+'</b><br>FCF = '+exact(b[3])+' − '+exact(b[4])+' = '+exact(f(b))+' USD B</div>'+
  row(tr('FCF a year earlier','FCF ไตรมาสเดียวกันปีก่อน'),money(f(a)))+
  row(tr('Change in operating cash','การเปลี่ยนแปลงของเงินสดจากธุรกิจ'),money(b[3]-a[3]))+
  row(tr('Change in CapEx','การเปลี่ยนแปลงของเงินลงทุน'),money(b[4]-a[4]))+
@@ -137,17 +161,17 @@ function render(){
  const breakEven=b[4]-b[3]
  card.innerHTML=title+'<h2>'+tr('What would change the picture?','อะไรจะเปลี่ยนมุมมองได้?')+'</h2>'+
  '<div class="example accent">'+(breakEven>0?tr('At unchanged CapEx, operating cash must rise by ','ถ้าเงินลงทุนเท่าเดิม เงินสดจากธุรกิจต้องเพิ่มอีก '):tr('At unchanged CapEx, operating cash could fall by ','ถ้าเงินลงทุนเท่าเดิม เงินสดจากธุรกิจลดลงได้อีก '))+'<b>'+money(Math.abs(breakEven))+'</b>'+tr(' to reach zero FCF. This scenario holds investment fixed.',' เพื่อให้ FCF เท่ากับศูนย์ เป็นสถานการณ์สมมติ')+'</div>'+
- '<details open><summary>ลองท้าทายข้อสรุป 4 มุม</summary><p><b>Bull</b> · '+checks[i]+'</p><p><b>Bear</b> · ถ้ารายได้ชะลอ บริษัทลดการลงทุนได้เร็วแค่ไหน?</p><p><b>Auditor</b> · กำไรสุทธิ '+num(b[2])+' เทียบกับ CFO '+num(b[3])+' พันล้าน USD ส่วนต่างมาจากรายการใด?</p><p><b>Risk</b> · เงินสดสำรองพอชำระหนี้ที่จะครบกำหนดหรือไม่?</p></details>'+
+ '<details open><summary>ลองท้าทายข้อสรุป 4 มุม</summary><p><b>Bull</b> · '+tr(['Can cloud revenue fund data center investment?','When could infrastructure investment generate sufficient revenue?','Can AI spending generate enough additional ad revenue to cover its cost?','How long can AWS and retail cash flow support investment?','How do working capital and tax payments affect cash flow?'][i],checks[i]+'?')+'</p><p><b>Bear</b> · ถ้ารายได้ชะลอ บริษัทลดการลงทุนได้เร็วแค่ไหน?</p><p><b>Auditor</b> · '+tr('Net income was '+money(b[2])+' and operating cash flow was '+money(b[3])+'. What explains the gap?', 'กำไรสุทธิ '+money(b[2])+' เทียบกับ CFO '+money(b[3])+' ส่วนต่างมาจากรายการใด?')+'</p><p><b>Risk</b> · เงินสดสำรองพอชำระหนี้ที่จะครบกำหนดหรือไม่?</p></details>'+
 
  go('Check the decision rules','ตรวจเกณฑ์ตัดสิน')
  }
  if(stage===4){
  card.innerHTML=title+
- '<div class="example"><small>DECISION</small><h2 class="warn">'+(audit.blocks.length?'ไม่ผ่านข้อบังคับ '+audit.blocks.join(', '):'รอหลักฐาน')+'</h2>ตรวจได้ ' +audit.count+' จาก 15 กฎ คะแนนที่ขาดข้อมูลแสดงเป็นช่วง ต้องผ่านข้อบังคับ ได้อย่างน้อย 7/10 และมีหลักฐานครอบคลุมตามน้ำหนักอย่างน้อย 90% ทุกด้าน<p>ยังไม่ยืนยันทั้ง 5 ความเสี่ยง ได้แก่ บัญชี การเปลี่ยนกำไรเป็นเงินสด สภาพคล่อง การเพิ่มหุ้น และธรรมาภิบาล จึงยังไม่ผ่าน แม้บางกฎได้คะแนนเต็ม</p>FCF ไตรมาสเดียวใช้ตั้งคำถาม ยังสรุปคุณภาพระยะยาวไม่ได้</div>'+
- '<h2>ผลตรวจจากหลักฐานจริง</h2><p class="note">แตะแต่ละด้านเพื่อดูกฎ ★ ต้องผ่าน ตัวเลขในวงเล็บคือน้ำหนัก ช่วงคะแนนรวมกรณีข้อมูลที่ขาดผ่านทั้งหมด</p>'+audit.html+'<p class="note">งบหน่วยพันล้าน USD • ราคาปิดตาม Stock Analysis ยังไม่ได้ยืนยันการปรับแตกหุ้นทุกช่วง • <a href="https://fred.stlouisfed.org/series/SP500">S&amp;P 500</a></p>'+
+ '<div class="example"><small>DECISION</small><h2 class="warn">'+(audit.blocks.length?'ไม่ผ่านข้อบังคับ '+audit.blocks.join(', '):'รอหลักฐาน')+'</h2><p>'+tr('Missing mandatory evidence','ข้อบังคับที่ขาดหลักฐาน')+' · '+(audit.pending.join(', ')||'—')+'</p>'+audit.coverage.map(o=>'<div class="line">'+o.name+' · '+tr('Coverage','ครอบคลุม')+' <b class="'+(o.weight<90?'warn':'')+'">'+o.weight+'% '+(o.weight<90?' < 90%':'')+'</b></div>').join('')+'<p>ตรวจได้ ' +audit.count+' จาก 15 กฎ คะแนนที่ขาดข้อมูลแสดงเป็นช่วง ต้องผ่านข้อบังคับ ได้อย่างน้อย 7/10 และมีหลักฐานครอบคลุมตามน้ำหนักอย่างน้อย 90% ทุกด้าน<p>ยังไม่ยืนยันทั้ง 5 ความเสี่ยง ได้แก่ บัญชี การเปลี่ยนกำไรเป็นเงินสด สภาพคล่อง การเพิ่มหุ้น และธรรมาภิบาล จึงยังไม่ผ่าน แม้บางกฎได้คะแนนเต็ม</p>FCF ไตรมาสเดียวใช้ตั้งคำถาม ยังสรุปคุณภาพระยะยาวไม่ได้</div>'+
+ '<p class="note">'+tr('M07 compares the same closing sessions for stock and index. Use the last common session on or before the date 182 days earlier.','M07 เทียบหุ้นและดัชนีในวันเดียวกัน ใช้วันซื้อขายร่วมล่าสุดที่ไม่เกินวันย้อนหลัง 182 วัน')+'</p><h2>ผลตรวจจากหลักฐานจริง</h2><p class="note">แตะแต่ละด้านเพื่อดูกฎ ★ ต้องผ่าน ตัวเลขในวงเล็บคือน้ำหนัก ช่วงคะแนนรวมกรณีข้อมูลที่ขาดผ่านทั้งหมด</p>'+audit.html+'<p class="note">งบหน่วยพันล้าน USD • ราคาปิดตาม Stock Analysis ยังไม่ได้ยืนยันการปรับแตกหุ้นทุกช่วง • <a href="https://fred.stlouisfed.org/series/SP500">S&amp;P 500</a></p>'+
 
  '<div class="example accent"><b>'+tr('What to check next','หลักฐานที่ต้องตรวจต่อ')+'</b><p>'+tr('Check invested capital, debt and trailing earnings. Verify all five risk areas. Compare the next quarter’s operating cash and investment with this quarter.','ตรวจเงินลงทุน หนี้ กำไรย้อนหลัง และความเสี่ยงทั้งห้าด้าน เทียบเงินสดจากธุรกิจกับเงินลงทุนอีกครั้งเมื่องบไตรมาสหน้าออก')+'</p></div>'+source+
- '<button class="go" onclick="i=(i+1)%data.length;stage=0;guess=null;render();window.scrollTo(0,0)">'+tr('Next case','กรณีถัดไป')+' · '+data[(i+1)%data.length][0]+' →</button>'+
+ '<button class="go" onclick="i=(i+1)%data.length;stage=0;guess=review=null;render();window.scrollTo(0,0)">'+tr('Next case','กรณีถัดไป')+' · '+data[(i+1)%data.length][0]+' →</button>'+
  '<button onclick="advance()">'+tr('Optional risk simulation','ทดลองความเสี่ยงด้วยคะแนนสมมติ')+'</button>'
  }
  if(stage===5){
@@ -156,7 +180,18 @@ function render(){
 
  if(stage>0)card.insertAdjacentHTML('beforeend','<p><button onclick="stage--;render();window.scrollTo(0,0)">← '+tr('Back','ย้อนกลับ')+'</button></p>')
 }
+let lastStep=''
+function focusStep(){
+ const key=i+'-'+stage
+ const title=card.querySelector('h1,h2')
+ if(title&&lastStep&&key!==lastStep){
+  title.tabIndex=-1
+  title.focus({preventScroll:true})
+ }
+ lastStep=key
+}
+new MutationObserver(focusStep).observe(card,{childList:true})
 function advance(){stage=(stage+1)%6;risk=1;render();window.scrollTo(0,0)}
-reset.onclick=()=>{i=2;stage=0;render();window.scrollTo(0,0)}
+reset.onclick=()=>{guess=review=null;i=2;stage=0;render();window.scrollTo(0,0)}
 render()
 </script><script src="language.js"></script></body></html>

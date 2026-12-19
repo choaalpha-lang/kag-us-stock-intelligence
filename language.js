@@ -307,6 +307,8 @@ Object.assign(dictionary,{
  'ไม่เกิน':'at or below ',
  'ที่มา':'Source'
 })
+dictionary["ราคาปิดสัปดาห์ที่จบแล้ว > ค่าเฉลี่ย 30 สัปดาห์"]="Completed weekly close > 30-week MA"
+dictionary["ผลตอบแทน 26 สัปดาห์"]="26-week return"
 const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length)
 const pattern=new RegExp(keys.join('|'),'gu')
 const english=s=>s.replace(pattern,k=>dictionary[k]).replace(/(\d{4}-\d{2}-\d{2})(above|at or below)/g,'$1 $2').replace(/(CFO|CapEx)(up |down |unchanged)/g,'$1 $2').replace(/(billion USD|investment) \./g,'$1.').replace('Stock Analysis Split','Stock Analysis. Split').replace('USD Orange','USD. Orange').replace(/ +([?.])/g,'$1').replace(/ +/g,' ')

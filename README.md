@@ -21,13 +21,13 @@ Growth:
 - revenue_cagr_3y_pct: annual GAAP revenue from three-year interval, positive base.
 - pe_to_growth: price / positive trailing GAAP diluted EPS divided by positive trailing TTM EPS growth in percentage points. This is a historical PEG proxy, not forward consensus; omit if base or growth invalid.
 Momentum:
-- close_over_ma50, ma50_over_ma150, ma150_over_ma200, ma200_slope_positive, close_over_week30, week30_slope_positive, relative_strength_6m_positive: 1 if true, 0 if false. Use last completed trading day, consistent split-adjusted daily closes, 200+ valid observations plus 20-session comparison for slope; weekly means last completed week and 30 weekly closes, slope over 4 completed weeks. Relative strength = stock price return minus S&P 500 price return over matching ~6 calendar months (same session dates, consistent dividend treatment). Report exact dates. RSI is NOT RS; do not invent percentile.
+- close_over_ma50, ma50_over_ma150, ma150_over_ma200, ma200_slope_positive, close_over_week30, week30_slope_positive, relative_strength_6m_positive: 1 if true, 0 if false. Use last completed trading day, consistent split-adjusted daily closes, 200+ valid observations plus 20-session comparison for slope; weekly means last completed week and 30 weekly closes, slope over 4 completed weeks. Relative strength = stock price return minus S&P 500 price return over 26 weeks (182 days, moving the start back to the most recent common trading session by at most seven days) (same session dates, consistent dividend treatment). Report exact dates. RSI is NOT RS; do not invent percentile.
 - No VCP, stage label, pivot or breakout score without independently sourced actual data and transparent interpretation. The momentum rules are a trend proxy, not an official Minervini or Weinstein template.
 
 
 
 ## Data refresh
-Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep language.js and market.js beside both pages. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
+Install dependencies with `python3 -m pip install -r requirements.txt` and run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep language.js, evidence.js, market.js and usability.css beside the HTML files. SEC Company Facts supplies quarterly values, subtracting earlier cumulative amounts when required. Stock Analysis supplies USD closes. Same-day observations are excluded before 18:00 New York time. MA50 is the mean of 50 reported closes. Momentum is indicative pending independent split checks. The S&P 500 price index comes from FRED. If the same dates are unavailable M07 stays unknown. Check the displayed dates before use.
 
 ## ทดลองโมเดลในเครื่อง
 
@@ -36,3 +36,11 @@ Run `python3 refresh.py` with Python 3.11+ before serving the folder. Keep langu
 ไฟล์โมเดล SHA256 `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db`
 
 แต่ละคำถามเลือกฟิลด์ตามรายการที่กำหนดไว้ ทั้งสองรอบใช้คำถามเดียวกัน อุณหภูมิ 0 และจำกัดคำตอบ YES/NO รอบสองเพิ่มสูตรและผลลัพธ์ ใช้ค่าคำนวณตรวจคำตอบ ตัวเลขใน experiment.js เรียงตามเฉลย คำตอบรอบแรก คำตอบรอบสอง ข้อมูลตั้งต้น และสูตร การทดลองเล็กนี้วัดผลของการเพิ่มบริบทให้โมเดลเดียว ไม่ได้ประเมินการค้นเอกสาร การสร้างกราฟ หรือผลตอบแทนการลงทุน
+
+## V1.3 — Evaluation and data checks
+
+A first impression and an evidence-based answer are recorded separately in memory. Open the reconciliation for three-decimal USD billions and links to each SEC input. Comparison rankings always use reported data. Simulation inputs are per company until reset or reload.
+
+The refresh uses the XNYS session calendar as a US market schedule proxy. It excludes the current session before 18:00 New York time, including early closures. A missing expected close suppresses momentum checks. Weekly measures use completed exchange weeks. As a fallback when no refresh runs, the browser suppresses prices older than four calendar days. Financial rules are suspended more than 150 days after the fiscal period ends. These freshness limits are demo settings. Source dates identify observations or filings, not download timestamps. A cached report may omit a newer filing. Check the SEC source before making decisions.
+
+Run `python3 tests/calendar_check.py` after installing the refresh dependencies. To test the UI, install Python Playwright and Chromium and run `python3 tests/release.py`. The browser test serves local assets from memory. It does not submit research inputs to external sites.

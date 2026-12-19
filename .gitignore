@@ -11,3 +11,9 @@
 !benchmark.py
 !experiment.js
 !language.js
+
+!evidence.js
+!usability.css
+!requirements.txt
+!tests/
+!tests/*.py

@@ -3,47 +3,98 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:24px 5%;max-width:1300px;background:#0b1118;color:#edf5fa;font:16px/1.6 system-ui}nav,header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{border-bottom:1px solid #32414b;padding-bottom:16px}b,a,small,.up{color:#8cf5bf}a{text-underline-offset:5px}h1{font-size:clamp(32px,5vw,64px);line-height:1.22;margin:16px 0;letter-spacing:-1px}p,footer{color:#b0bfce}main{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin:24px 0}article,section{background:#121e2a;border:1px solid #283745;border-radius:20px;padding:22px}button{color:inherit;background:transparent;border:1px solid #344555;border-radius:10px;padding:9px;font:inherit;cursor:pointer}button:hover,button.active{border-color:#8cf5bf;background:#193734}button.active{color:#8cf5bf}button.row{width:100%;display:grid;grid-template-columns:1.4fr 1fr 1fr;text-align:right;align-items:center;margin:10px 0;padding:14px 10px;font-variant-numeric:tabular-nums}.row span:first-child{text-align:left}i{display:block;height:4px;margin:6px 0 0 auto;background:currentColor;border-radius:5px}.down{color:#ffab89}small{letter-spacing:2px;font:bold 12px monospace}h2{margin:8px 0}td,th{text-align:right;padding:6px 0;border-bottom:1px solid #304254}td:first-child,th:first-child{text-align:left}table{width:100%;font-variant-numeric:tabular-nums}strong{color:#ffcd85}footer{font-size:14px}input{width:100%;accent-color:#8cf5bf}@media(max-width:850px){main{grid-template-columns:1fr}article,section{padding:15px}body{padding:16px}}
 #languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}#languages button{padding:6px 14px;min-height:40px;font:600 15px system-ui;border:1px solid #37967a;background:#102d40;color:white;cursor:pointer;border-radius:10px}#languages [aria-pressed=true]{background:#9df4c9;color:#082d24}body{overflow-wrap:anywhere}html[lang=en] .chips button{font-size:clamp(12px,3.5vw,15px)}html[lang=en] .pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}html[lang=en] .node{height:100%}
-</style><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
+html[lang=en] .dual [lang=th],html[lang=th] .dual [lang=en]{display:none}
+
+.row > span:first-child{text-align:left}
+#range{min-height:44px;margin:0}
+#resetScenario{margin-top:10px;min-height:44px}
+#resetScenario:disabled{opacity:.6;cursor:default}
+#result{font-variant-numeric:tabular-nums}
+#list .row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:4px}
+section,article{min-width:0}
+</style><link rel="stylesheet" href="usability.css"><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
 <nav><a href="index.html">← เดโม</a><b>◈ KAG / STOCK INTELLIGENCE</b><a href="screen.html">ลองประเมินหุ้นเอง ↗</a></nav>
 <p>US EQUITIES　/　SEC　/　QUARTERLY</p>
-<h1>รายได้โตแค่ไหน<br><b>เหลือเงินสดเท่าไร?</b></h1>
+<h1><span class="dual"><span lang="en">How fast is revenue growing?</span><span lang="th">รายได้โตแค่ไหน?</span></span><br><b>เหลือเงินสดเท่าไร?</b></h1>
 <p>ลองเรียงตามรายได้ แล้วเปลี่ยนเป็นกระแสเงินสดอิสระ (FCF) ดูว่าใครขึ้นมาเป็นอันดับหนึ่งหลังหักเงินลงทุน</p>
 <main><section><small>01 / RESEARCH SHORTLIST</small><h2>5 บริษัทเทคโนโลยีสหรัฐ</h2>
 <header><button id=sales>รายได้ YoY ↓</button><button id=cash>FCF USD ↓</button></header>
-<p>เลือกบริษัทเพื่อดูที่มาของตัวเลข</p><div id=list></div>
-<p>รายได้เป็น % เทียบไตรมาสเดียวกันปีก่อน ส่วน FCF เป็นพันล้าน USD สีส้มหมายถึงค่าติดลบ</p>
+<p><span class="dual"><span lang="en">Rankings use actual results. Changing a scenario only affects the selected company’s simulation.</span><span lang="th">อันดับใช้ผลประกอบการจริง การปรับสมมติฐานเปลี่ยนเฉพาะผลจำลองของบริษัทที่เลือก</span></span></p><div id=list></div>
+<p>รายได้เป็น % เทียบไตรมาสเดียวกันปีก่อน ส่วน FCF เป็นพันล้าน USD • สีส้มหมายถึงค่าติดลบ</p>
 <strong>ทั้ง 5 ชื่อยังรอตรวจหลักฐาน</strong><p>เลือกกรณีศึกษามาเปรียบเทียบ ยังไม่มีผลประเมินครบทั้ง Quality, Growth, Momentum และความเสี่ยงอิสระ 5 ด้าน</p></section>
 <article id=detail aria-live=polite></article></main>
 <footer>ข้อมูลย้อนหลังจาก SEC Company Facts • ไตรมาสเทียบช่วงเดียวกันปีก่อน • FCF = CFO − เงินสดที่จ่ายลงทุนในสินทรัพย์ ใช้ยอดซื้อก่อนหักเงินขายสินทรัพย์ จึงอาจต่างจาก FCF ที่บริษัทประกาศ ข้อมูลปัดเศษหลังคำนวณ • ไม่มีราคาสดหรือคำสั่งซื้อขาย • ยังไม่ได้ทดสอบย้อนหลัง</footer>
-<script src="market.js"></script><script>
+<script src="market.js"></script><script src="evidence.js"></script><script>
 
 const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple']
-const checks=['รายได้จาก Cloud จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน']
+const dual=(en,th)=>'<span class="dual"><span lang="en">'+en+'</span><span lang="th">'+th+'</span></span>'
+const checks=[
+ dual('Can cloud operations generate enough cash to fund data centers?','ธุรกิจคลาวด์จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่?'),
+ dual('When will infrastructure spending generate enough additional revenue?','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร?'),
+ dual('Can AI generate enough additional ad revenue to cover its cost?','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่?'),
+ dual('How long can cash from AWS and retail support continued investment?','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน?'),
+ dual('How do changes in working capital and taxes paid affect cash flow?','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน?')
+]
+const finite=Number.isFinite
+const diff=(x,y)=>finite(x)&&finite(y)?x-y:null
+const fmt=n=>finite(n)?n.toFixed(2):'—'
+const pct=n=>finite(n)?(n>0?'+':'')+n.toFixed(1)+'%':'—'
+const growth=(x,y)=>finite(x)&&finite(y)&&y>0?100*(x/y-1):null
 function price(j){
- const [t,,,,[day,c,prev,ma]]=data[j]
- return '<p><b>'+t+' · $'+c.toFixed(2)+' ('+pct(100*(c/prev-1))+')</b><br>ราคาปิด USD '+day+' เทียบวันก่อนหน้า<br>'+(c>ma?'สูงกว่า':c<ma?'ต่ำกว่า':'เท่ากับ')+'ค่าเฉลี่ย 50 วัน ($'+ma.toFixed(2)+') · <a href="https://stockanalysis.com/stocks/'+t.toLowerCase()+'/history/" target="_blank" rel="noreferrer">ที่มา ↗</a></p>'
+ const t=data[j][0], [day,c,prev,ma]=data[j][4]||[]
+ const source='<a href="https://stockanalysis.com/stocks/'+t.toLowerCase()+'/history/" target="_blank" rel="noreferrer">ที่มา ↗</a>'
+ if(!day||!finite(c)||c<=0)return '<p>'+dual('Closing price unavailable','ไม่มีข้อมูลราคาปิด')+' · '+source+'</p>'
+ const trend=finite(ma)&&ma>0?(c>ma?'สูงกว่า':c<ma?'ต่ำกว่า':'เท่ากับ')+'ค่าเฉลี่ย 50 วัน ($'+fmt(ma)+')':dual('MA50 unavailable','ไม่มีข้อมูล MA50')
+ return '<p><b>'+t+' · $'+fmt(c)+' ('+pct(growth(c,prev))+')</b><br>ราคาปิด USD '+day+' เทียบวันก่อนหน้า<br>'+trend+' · '+source+'</p>'
 }
-function refs(j){return data[j][5].map(([form,d,u])=>'<a target="_blank" rel="noreferrer" href="'+u+'">SEC '+form+' · '+d+' ↗</a>').join('<br>')}
 let selected=2,sort=0
-const fmt=n=>n.toFixed(2),pct=n=>(n>0?'+':'')+n.toFixed(1)+'%'
-data.forEach(([t,d,url,[a,b]],i)=>{
- for(const r of [a,b])r.push(r[3]-r[4])
- data[i].push([100*(b[1]/a[1]-1),b[5]])
+const scenarios=new Map()
+// Keep raw source arrays intact so evidence panels always see the original inputs.
+const actuals=data.map(r=>{
+ const [a=[],b=[]]=(r[3]||[]).map(x=>x||[])
+ const fcf=x=>diff(x[3],x[4])
+ return {a:[a[0],a[1],a[2],a[3],a[4],fcf(a)],b:[b[0],b[1],b[2],b[3],b[4],fcf(b)],rates:[growth(b[1],a[1]),fcf(b)]}
 })
-function draw(){
+function ranking(){
  sales.className=sort?'':'active';cash.className=sort?'active':''
+ sales.setAttribute('aria-pressed',sort===0);cash.setAttribute('aria-pressed',sort===1)
  list.innerHTML='<div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;text-align:right;color:#adbdcd"><span></span><span>รายได้</span><span>FCF</span></div>'
- data.map((_,i)=>i).sort((i,j)=>data[j][8][sort]-data[i][8][sort]).forEach((i,k)=>{
- const [t,,,,,,,,rates]=data[i],el=document.createElement('button')
- el.className='row '+(i===selected?'active':'')
- el.innerHTML='<span>0'+(k+1)+'　'+t+'</span>'+rates.map((n,k)=>'<span class="'+(n<0?'down':'up')+'">'+(k?fmt(n):pct(n))+'<i style="width:'+Math.min(100,Math.abs(n))+'%"></i></span>').join('')
- el.onclick=()=>{selected=i;draw();if(innerWidth<=850)detail.scrollIntoView()}
- list.append(el)
+ const score=i=>actuals[i].rates[sort]??-Infinity
+ data.map((_,i)=>i).sort((i,j)=>score(i)===score(j)?i-j:score(j)-score(i)).forEach((i,k)=>{
+  const t=data[i][0],rates=actuals[i].rates,el=document.createElement('button')
+  el.className='row '+(i===selected?'active':'')
+  el.setAttribute('aria-pressed',i===selected)
+  const rank=finite(rates[sort])?String(k+1).padStart(2,'0'):'—'
+  el.innerHTML='<span>'+rank+'　'+t+'</span>'+rates.map((n,k)=>finite(n)?'<span class="'+(n<0?'down':'up')+'">'+(k?fmt(n):pct(n))+'<i style="width:'+Math.min(100,Math.abs(n))+'%"></i></span>':'<span>—</span>').join('')
+  el.onclick=()=>{selected=i;draw();if(innerWidth<=850)detail.scrollIntoView()}
+  list.append(el)
  })
- const [t,d,url,[a,b],,,,,rates]=data[selected]
- detail.innerHTML='<small>02 / EVIDENCE　→　INSIGHT</small><h2>'+names[selected]+' · '+t+'</h2>'+price(selected)+'สิ้นไตรมาส '+b[0]+' · พันล้าน USD<table><tr><th>รายการ</th><th>ปีก่อน</th><th>งวดนี้</th></tr>'+['รายได้','กำไรสุทธิ','เงินสดดำเนินงาน','เงินลงทุน','FCF'].map((s,i)=>'<tr><td>'+s+'</td><td>'+fmt(a[i+1])+'</td><td>'+fmt(b[i+1])+'</td></tr>').join('')+'</table><p>CFO เปลี่ยนไป '+fmt(b[3]-a[3])+' ขณะที่เงินลงทุนเปลี่ยนไป '+fmt(b[4]-a[4])+' ทำให้ FCF เปลี่ยนไป <b>'+fmt(b[5]-a[5])+'</b> พันล้าน USD</p><a target="_blank" rel="noreferrer" href="'+url+'">SEC · '+d+' ↗</a><p><strong>คำถามท้าทาย</strong><br>'+checks[selected]+'</p><small>03 / WHAT IF</small><br>จำลองเงินลงทุนเปลี่ยน <b id=delta></b> โดย CFO คงเดิม<input aria-label="ปรับเงินลงทุน" type=range min=-30 max=30 value=0 id=range><div id=result></div>'
- range.oninput=()=>{delta.textContent=pct(+range.value);result.textContent='FCF จำลอง '+fmt(b[3]-b[4]*(1+range.value/100))+' พันล้าน USD • ไม่ใช่ประมาณการ'}
- range.oninput()
 }
-sales.onclick=()=>{sort=0;draw()};cash.onclick=()=>{sort=1;draw()};draw()
+function draw(){
+ ranking()
+ const t=data[selected][0],{a,b}=actuals[selected]
+ const available=finite(b[5])
+ const metrics=['รายได้','กำไรสุทธิ','เงินสดดำเนินงาน','เงินลงทุน','FCF']
+ const rows=metrics.map((s,i)=>'<tr><td>'+s+'</td><td>'+fmt(a[i+1])+'</td><td>'+fmt(b[i+1])+'</td></tr>').join('')
+ const bridge=available&&finite(a[5])?
+  'CFO เปลี่ยนไป '+fmt(diff(b[3],a[3]))+' ขณะที่เงินลงทุนเปลี่ยนไป '+fmt(diff(b[4],a[4]))+' ทำให้ FCF เปลี่ยนไป <b>'+fmt(diff(b[5],a[5]))+'</b> พันล้าน USD':
+  dual('Cash flow or investment data is missing. The year-over-year change is unavailable.','ขาดข้อมูลเงินสดหรือเงินลงทุน จึงยังเทียบการเปลี่ยนแปลงกับปีก่อนไม่ได้')
+ detail.innerHTML='<small>02 / EVIDENCE　→　INSIGHT</small><h2>'+names[selected]+' · '+t+'</h2>'+price(selected)+'สิ้นไตรมาส '+(b[0]||'—')+' · พันล้าน USD<table><tr><th>รายการ</th><th>ปีก่อน</th><th>งวดนี้</th></tr>'+rows+'</table><p>'+bridge+'</p>'+
+  evidencePanel(selected)+'<p><strong>คำถามท้าทาย</strong><br>'+checks[selected]+'</p><small>03 / WHAT IF</small><br>'+
+  (available?'<label for="range">จำลองเงินลงทุนเปลี่ยน <b id=delta></b> โดย CFO คงเดิม</label><input type=range min=-30 max=30 value=0 id=range><div id=result></div><button type="button" id="resetScenario">'+dual('Reset '+t+' to 0%','คืนค่า '+t+' เป็น 0%')+'</button>':
+   '<div id=result>'+dual('Scenario unavailable. Current CFO and CapEx are required.','ยังจำลองไม่ได้ ต้องมีเงินสดจากธุรกิจและเงินลงทุนของงวดนี้')+'</div>')
+ if(!available)return
+ const slider=detail.querySelector('#range'), resetButton=detail.querySelector('#resetScenario')
+ function adjust(value){
+  scenarios.set(t,value)
+  slider.value=value
+  detail.querySelector('#delta').textContent=pct(value)
+  detail.querySelector('#result').textContent='FCF จำลอง '+fmt(b[3]-b[4]*(1+value/100))+' พันล้าน USD • ไม่ใช่ประมาณการ'
+  resetButton.disabled=value===0
+ }
+ slider.oninput=()=>adjust(slider.valueAsNumber)
+ resetButton.onclick=()=>adjust(0)
+ adjust(scenarios.get(t)??0)
+}
+sales.onclick=()=>{sort=0;ranking()};cash.onclick=()=>{sort=1;ranking()};draw()
 </script><script src="language.js"></script></body></html>
