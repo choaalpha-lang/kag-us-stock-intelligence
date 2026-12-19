@@ -1,5 +1,6 @@
 # KAG US Stock Intelligence
  
+[RAG vs KAG](https://choaalpha-lang.github.io/kag-us-stock-intelligence/#rag-vs-kag) — compare worked examples for cash coverage, year-over-year change and decision rules. Both sides use the same snapshot. No live model calls or performance claims.
 **[ดาวน์โหลดเดโม ZIP](https://github.com/choaalpha-lang/kag-us-stock-intelligence/archive/refs/heads/main.zip)** แล้วแตกไฟล์และเปิด `index.html` ในเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรมเพิ่ม
 
 [เปิด Case-based Evaluation](https://choaalpha-lang.github.io/kag-us-stock-intelligence/) เลือกหุ้นและลองตอบว่าเงินสดจากธุรกิจเพียงพอสำหรับการลงทุนหรือไม่ จากนั้นตรวจงบ เชื่อมโยงตัวเลข เจาะข้อค้นพบ ท้าทายข้อสรุป และตรวจเกณฑ์ตัดสิน ผลทดลองโมเดลเดิมเก็บไว้ใน [experiment.js](experiment.js) และ [benchmark.py](benchmark.py) เพื่อการตรวจสอบย้อนหลัง

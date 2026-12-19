@@ -49,6 +49,20 @@ with sync_playwright() as p:
             layout()
             if lang=='en':assert not re.search('[ก-๛]',t.inner_text('main'))
             t.click('main .go')
+        t.click('a[href="#rag-vs-kag"]')
+        for i in range(5):
+            t.locator('#stocks button').nth(i).click()
+            for k in range(3):
+                t.locator('.topics button').nth(k).click()
+                layout()
+                assert t.locator('.twocol article').count()==2
+                if k==0:
+                    row=stocks[i][3][1]
+                    assert f'{abs(row[3]-row[4]):.3f}' in t.inner_text('.formula')
+                if k==2:assert 'M01' in t.inner_text('.formula')
+                if lang=='en':assert not re.search('[ก-๛]',t.inner_text('main'))
+        t.click('a[href="#case"]')
+        t.wait_for_selector('.outcome')
         assert t.evaluate("""()=>{
            const x=data[2];x[3][0][1]=0;x[7][0]=null
            const r=scan(2)

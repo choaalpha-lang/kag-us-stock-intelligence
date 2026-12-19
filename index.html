@@ -18,9 +18,10 @@ main{background:#10242ef5;border:1px solid #34515b;border-radius:24px;padding:cl
 html[lang=en] .dual [lang=th],html[lang=th] .dual [lang=en]{display:none}
 .steps{display:flex;gap:5px;margin:14px 0}.steps i{height:5px;flex:1;border-radius:5px;background:#314854}.steps .done{background:#8df0c2}
 .outcome{display:grid;gap:8px}.outcome button{text-align:left}.chart{background:#203943;border-radius:6px;margin:5px 0 18px}.chart div{height:12px;border-radius:6px;background:#8df0c2}.chart .cost{background:#ffbe8a}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.twocol article{background:#0a1922;padding:17px;border:1px solid #365362;border-radius:16px;min-width:0}.twocol article:last-child{background:#113936;border-color:#3b806a}.formula{font:15px/1.8 monospace;color:#b0fbd9}.twocol h3,.versus h2{margin:6px 0 12px}.topics{margin-top:14px}.versus{margin:14px 0}.views{display:flex;gap:6px;margin-bottom:14px}.views a{justify-content:center;flex:1;text-decoration:none;border-radius:10px;border:1px solid #4c7872;font-size:15px;font-weight:700}.views a[aria-current=page]{background:#9df4c9;color:#082d24}@media(max-width:620px){.twocol{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="usability.css"><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
-<nav><b>◈ KAG Stock Intelligence</b><small>CASE-BASED EVALUATION · V1.3</small></nav>
-<div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
+<nav><b>◈ KAG Stock Intelligence</b><small>CASE-BASED EVALUATION · V1.4</small></nav>
+<div class="views"><a href="#case"><span class="dual"><span lang="en">Case study</span><span lang="th">กรณีศึกษา</span></span></a><a href="#rag-vs-kag">RAG vs KAG</a></div><div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
 <div class="chips" id="stocks" style="margin-top:10px"></div>
 <main id="card" aria-live="polite"></main>
 <footer><a href="compare.html">เทียบหุ้น 5 ตัว</a><a href="screen.html">ประเมินเองแบบเต็ม</a><button id="reset">เริ่มใหม่ ↺</button></footer>
@@ -92,6 +93,45 @@ function scan(j){
  return {rules,coverage,pending,html,count:rules.filter(r=>r[2]!=null).length,blocks}
 }
 
+let question=0
+const versus=()=>location.hash==='#rag-vs-kag'
+function comparison(j){
+ const tr=bilingual
+ const [ticker,,, [prior,current],[date,close,,ma]]=data[j]
+ const cash=([,,,c,k])=>valid(c)&&valid(k)?c-k:null
+ const now=cash(current),before=cash(prior), change=valid(now)&&valid(before)?now-before:null
+ const cashText=x=>valid(x)?(x<0?'−':'')+'$'+exact(Math.abs(x))+'B':'—'
+ const q=[
+ tr('Did operating cash cover investment?','เงินสดจากธุรกิจพอจ่ายเงินลงทุนไหม?'),
+ tr('Did the cash left after investment improve?','เงินสดหลังหักเงินลงทุนดีขึ้นจากปีก่อนไหม?'),
+ tr('Does the price trend justify a pass?','แนวโน้มราคาเพียงพอให้ผ่านเกณฑ์ไหม?')]
+ const tabs=q.map((x,k)=>'<button aria-pressed="'+(k===question)+'" onclick="question='+k+';render();document.querySelectorAll(\'.topics button\')['+k+'].focus({preventScroll:true})">'+[tr('Cash','เงินสด'),tr('Change','เทียบปีก่อน'),tr('Decision','ตัดสินใจ')][k]+'</button>').join('')
+ const audit=scan(j)
+ const m=audit.rules.find(r=>r[0]==='M01')[2]
+ const result=tr('Insufficient evidence','หลักฐานไม่พอ')
+ const answer=(v,yes,no)=>v==null?result:v?yes:no
+ const same=tr('Both views use the same filings and market data.','ทั้งสองมุมใช้ข้อมูลจากงบและตลาดชุดเดียวกัน')
+ let rag,trace,conclusion,follow
+ if(question===0){
+  rag=tr('The company generated '+cashText(current[3])+' in operating cash and spent '+cashText(current[4])+' on assets.','บริษัทมีเงินสดจากธุรกิจ '+cashText(current[3])+' และใช้ซื้อสินทรัพย์ '+cashText(current[4]))+' '+answer(now==null?null:now>=0,tr('Cash covered the spending.','เงินสดพอจ่าย'),tr('Spending exceeded operating cash.','เงินลงทุนสูงกว่าเงินสดจากธุรกิจ'))
+  trace='CFO − CapEx → FCF<br>'+cashText(current[3])+' − '+cashText(current[4])+' = '+cashText(now)
+  conclusion=answer(now==null?null:now>=0,tr('Covered this quarter','เงินสดเพียงพอในไตรมาสนี้'),tr('Cash shortfall this quarter','เงินสดไม่พอในไตรมาสนี้'))
+  follow=tr('Look at the same quarter a year ago. A single quarter cannot tell us whether the investment will pay off.','เทียบกับไตรมาสเดียวกันปีก่อน งวดเดียวยังบอกไม่ได้ว่าลงทุนแล้วคุ้มค่าหรือไม่')
+ }else if(question===1){
+  rag=tr('Free cash flow moved from '+cashText(before)+' a year ago to '+cashText(now)+' this quarter.','เงินสดอิสระเปลี่ยนจาก '+cashText(before)+' ในไตรมาสเดียวกันปีก่อน เป็น '+cashText(now)+' ในงวดนี้')
+  trace='Δ CFO − Δ CapEx → Δ FCF<br>'+(change==null?'—':cashText(current[3]-prior[3])+' − ('+cashText(current[4]-prior[4])+') = '+cashText(change))
+  conclusion=change==null?result:change===0?tr('Unchanged','ไม่เปลี่ยนแปลง'):change>0?tr('FCF increased','FCF เพิ่มขึ้น'):tr('FCF decreased','FCF ลดลง')
+  follow=tr('Is the change temporary? Check the timing of capital purchases and customer payments in the next filing.','การเปลี่ยนแปลงนี้ชั่วคราวไหม? ตรวจจังหวะซื้อสินทรัพย์และการรับเงินจากลูกค้าในงบถัดไป')
+ }else{
+  rag=tr('On '+date+' the stock closed at $'+num(close)+'. Its 50-day average was $'+num(ma)+'. This describes a single trend signal.','วันที่ '+date+' หุ้นปิดที่ $'+num(close)+' ค่าเฉลี่ย 50 วันอยู่ที่ $'+num(ma)+' นี่เป็นสัญญาณแนวโน้มเพียงข้อเดียว')
+  trace='M01 · Close > MA50 → '+answer(m,tr('Pass','ผ่าน'),tr('Fail','ไม่ผ่าน'))+'<br>'+tr('Failed mandatory rules','ข้อบังคับที่ไม่ผ่าน')+' · '+(audit.blocks.join(', ')||'—')+'<br>'+tr('Missing mandatory evidence','ยังขาดหลักฐานบังคับ')+' · '+(audit.pending.join(', ')||'—')
+  conclusion=audit.blocks.length?tr('Required checks failed','มีข้อบังคับไม่ผ่าน'):tr('Wait for evidence','รอหลักฐาน')
+  follow=tr('Each category needs 7/10, at least 90% weighted coverage and all required checks. All five independent risk checks still need evidence.','แต่ละด้านต้องได้ 7/10 ครอบคลุมตามน้ำหนักอย่างน้อย 90% และผ่านทุกข้อบังคับ ยังต้องตรวจความเสี่ยงทั้งห้าด้าน')
+ }
+ return '<section class="versus"><small>'+ticker+' · '+current[0]+' · USD</small><h2>RAG vs KAG</h2><div class="chips topics">'+tabs+'</div><h3>'+q[question]+'</h3><div class="twocol"><article><small>RAG</small><h3>'+tr('Summarize the evidence','สรุปหลักฐาน')+'</h3>'+rag+'</article><article><small>KAG</small><h3>'+conclusion+'</h3><div class="formula">'+trace+'</div><p>'+follow+'</p></article></div><p class="note">'+same+' '+tr('These are worked examples, not live AI outputs or a benchmark. RAG can also use calculation tools. This KAG example makes the formulas and decision rules visible.','นี่คือตัวอย่างจากสูตรที่กำหนดไว้ ไม่ได้เรียก AI สดหรือวัดว่าใครเก่งกว่า RAG ใช้เครื่องมือคำนวณได้เช่นกัน ตัวอย่าง KAG นี้เปิดให้ตรวจสูตรและกฎได้')+'</p>'+evidencePanel(j)+'<a href="https://stockanalysis.com/stocks/'+ticker.toLowerCase()+'/history/" target="_blank" rel="noreferrer">Stock Analysis ↗</a></section>'
+}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)})
+
 function render(){
  const [t,date,url,[a,b]]=data[i],f=r=>r[3]-r[4],rev=pct(rate(b[1],a[1])),fc=f(b)-f(a)
  const row=(label,v,c='')=>'<div class="line">'+label+'<strong class="'+c+'">'+v+'</strong></div>'
@@ -105,6 +145,13 @@ function render(){
  stocks.style.display=stage===5?'none':'flex'
  intro.innerHTML=stage===5?'บททดลองแยกจากข้อมูลงบจริง':tr('Choose a company. Follow the cash.','เลือกบริษัทแล้วตามดูเส้นทางเงินสด')
  stocks.innerHTML=data.map(([s],j)=>'<button aria-pressed="'+(i===j)+'" onclick="if(i==='+j+')return;i='+j+';stage=0;guess=review=null;render()">'+s+'</button>').join('')
+ document.querySelectorAll('.views a').forEach((a,k)=>a.setAttribute('aria-current',k===Number(versus())?'page':'false'))
+ if(versus()){
+  stocks.style.display='flex'
+  intro.innerHTML=tr('Pick a stock and compare the two approaches.','เลือกหุ้นเพื่อเทียบวิธีวิเคราะห์สองแบบ')
+  card.innerHTML=comparison(i)
+  return
+ }
  const [,close,,ma]=data[i][4]||[],trend=close>ma
  const delta=(x)=>x===0?'คงเดิม':(x>0?'เพิ่ม ':'ลด ')+num(Math.abs(x))
  const graph=[
@@ -151,6 +198,7 @@ function render(){
  card.innerHTML=title+'<h1>'+tr(correct?'Investment exceeded operating cash by ':'Cash left after investment was ',correct?'เงินลงทุนเกินเงินสดจากธุรกิจ ':'เงินสดหลังหักเงินลงทุนเหลือ ')+'<b>'+money(Math.abs(f(b)))+'</b></h1>'+
  bar('เงินสดจากธุรกิจ',b[3],'')+bar('เงินลงทุน',b[4],'cost')+
  '<div class="example">'+tr('First call','ก่อนดูงบ')+' · '+answers[guess]+'<br>'+tr('With evidence','หลังดูงบ')+' · '+answers[review]+'<p>'+tr('The first screen lacked CapEx. Only the filing lets us check the answer.','ขั้นแรกยังขาด CapEx ต้องดูงบก่อนจึงตรวจคำตอบได้')+'</p><b>'+tr(review===correct?'Correct after checking the filing.':'Check the subtraction again.',review===correct?'คำตอบหลังดูงบถูกต้อง':'ลองตรวจผลลบอีกครั้ง')+'</b><br>FCF = '+exact(b[3])+' − '+exact(b[4])+' = '+exact(f(b))+' USD B</div>'+
+ '<a href="#rag-vs-kag">'+tr('Compare the answers','เทียบคำตอบ')+' · RAG vs KAG →</a>'+
  row(tr('FCF a year earlier','FCF ไตรมาสเดียวกันปีก่อน'),money(f(a)))+
  row(tr('Change in operating cash','การเปลี่ยนแปลงของเงินสดจากธุรกิจ'),money(b[3]-a[3]))+
  row(tr('Change in CapEx','การเปลี่ยนแปลงของเงินลงทุน'),money(b[4]-a[4]))+
@@ -192,6 +240,6 @@ function focusStep(){
 }
 new MutationObserver(focusStep).observe(card,{childList:true})
 function advance(){stage=(stage+1)%6;risk=1;render();window.scrollTo(0,0)}
-reset.onclick=()=>{guess=review=null;i=2;stage=0;render();window.scrollTo(0,0)}
+reset.onclick=()=>{question=0;guess=review=null;i=2;stage=0;render();window.scrollTo(0,0)}
 render()
 </script><script src="language.js"></script></body></html>
