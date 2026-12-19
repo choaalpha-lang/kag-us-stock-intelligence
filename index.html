@@ -19,8 +19,9 @@ html[lang=en] .dual [lang=th],html[lang=th] .dual [lang=en]{display:none}
 .steps{display:flex;gap:5px;margin:14px 0}.steps i{height:5px;flex:1;border-radius:5px;background:#314854}.steps .done{background:#8df0c2}
 .outcome{display:grid;gap:8px}.outcome button{text-align:left}.chart{background:#203943;border-radius:6px;margin:5px 0 18px}.chart div{height:12px;border-radius:6px;background:#8df0c2}.chart .cost{background:#ffbe8a}
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.twocol article{background:#0a1922;padding:17px;border:1px solid #365362;border-radius:16px;min-width:0}.twocol article:last-child{background:#113936;border-color:#3b806a}.formula{font:15px/1.8 monospace;color:#b0fbd9}.twocol h3,.versus h2{margin:6px 0 12px}.topics{margin-top:14px}.versus{margin:14px 0}.views{display:flex;gap:6px;margin-bottom:14px}.views a{justify-content:center;flex:1;text-decoration:none;border-radius:10px;border:1px solid #4c7872;font-size:15px;font-weight:700}.views a[aria-current=page]{background:#9df4c9;color:#082d24}@media(max-width:620px){.twocol{grid-template-columns:1fr}}
+.formula.guidance{font:inherit;color:inherit}.assessment h4{margin:16px 0 6px}.covbox{background:#0b2028;padding:12px;border-radius:12px}.covbox strong{display:block;font-size:32px}.covrow{display:grid;grid-template-columns:auto minmax(30px,1fr) 42px;gap:8px;align-items:center;font-size:14px}.covrow meter{width:100%;min-width:0}.covrow b{text-align:right}.covbox .warn{font-size:15px}.assessment p{margin:8px 0 12px}
 </style><link rel="stylesheet" href="usability.css"><body><div id="languages" role="group" aria-label="Language"><button lang="en">EN</button><button lang="th">TH</button></div>
-<nav><b>◈ KAG Stock Intelligence</b><small>CASE-BASED EVALUATION · V1.4</small></nav>
+<nav><b>◈ KAG Stock Intelligence</b><small>CASE-BASED EVALUATION · V1.5</small></nav>
 <div class="views"><a href="#case"><span class="dual"><span lang="en">Case study</span><span lang="th">กรณีศึกษา</span></span></a><a href="#rag-vs-kag">RAG vs KAG</a></div><div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
 <div class="chips" id="stocks" style="margin-top:10px"></div>
 <main id="card" aria-live="polite"></main>
@@ -93,8 +94,50 @@ function scan(j){
  return {rules,coverage,pending,html,count:rules.filter(r=>r[2]!=null).length,blocks}
 }
 
-let question=0
-const versus=()=>location.hash==='#rag-vs-kag'
+// Coverage describes how much of the rule weight can be checked, regardless of outcome.
+function decision(j,audit){
+ const tr=bilingual, [,filed,,rows,[date,c,,ma],,fin,extra,meta]=data[j]
+ const weight=audit.rules.reduce((sum,r)=>sum+r[4],0)
+ const known=audit.rules.reduce((sum,r)=>sum+(r[2]==null?0:r[4]),0)
+ const coverage=Math.round(known/weight*100)
+ const low=audit.coverage.some(x=>x.weight<90)
+ const short=audit.coverage.filter(x=>x.points+10-x.weight/10<7).map(x=>x.name)
+ const blocked=audit.blocks.length>0||short.length>0
+ const headline=blocked?tr('Does not qualify now','ยังไม่ผ่านเกณฑ์'):tr('Watchlist · more evidence needed','ติดตามต่อ • รอหลักฐาน')
+ const reason=blocked?tr('The available data already shows a failed requirement. Filling gaps alone cannot fix it.','มีข้อมูลยืนยันแล้วว่าไม่ถึงเกณฑ์ แม้เติมข้อมูลที่ขาดก็ยังไม่ผ่านจนกว่าตัวเลขจะเปลี่ยน'):tr('No confirmed failure of a mandatory rule. The outstanding checks still prevent a pass.','ยังไม่พบข้อบังคับที่ตก แต่ข้อมูลที่ขาดทำให้ยังยืนยันว่าผ่านไม่ได้')
+ const detail={
+ Q01:tr('Verify five-year average return on invested capital (ROIC) ≥ 15%.','ตรวจผลตอบแทนเงินลงทุน (ROIC) เฉลี่ย 5 ปี ต้องไม่น้อยกว่า 15%'),
+ Q02:tr('Check for positive free cash flow in all five years.','ตรวจว่าเงินสดอิสระเป็นบวกครบทั้ง 5 ปีหรือไม่'),
+ Q03:tr('Verify net debt at most 2× EBITDA.','ตรวจหนี้สุทธิ ต้องไม่เกิน 2 เท่าของ EBITDA'),
+ G01:tr('Check quarterly revenue growth against 10%.','ตรวจรายได้รายไตรมาส ต้องโตอย่างน้อย 10% เทียบปีก่อน'),
+ G03:tr('Verify annualized revenue growth over three years ≥ 10%.','ตรวจอัตราเติบโตเฉลี่ยทบต้นของรายได้ 3 ปี ต้องไม่น้อยกว่า 10%'),
+ G04:tr('Verify trailing PEG ≤ 2 using positive EPS and earnings growth.','ตรวจราคาต่อกำไรเทียบการเติบโต (PEG) ต้องไม่เกิน 2 โดยกำไรและอัตราเติบโตเป็นบวก'),
+ M01:tr('Get a closing price and a valid 50-day average.','ตรวจราคาปิดและค่าเฉลี่ย 50 วันในงวดเดียวกัน'),
+ M05:tr('Verify the last completed weekly close against its 30-week average.','ตรวจราคาปิดสัปดาห์ที่จบแล้วเทียบค่าเฉลี่ย 30 สัปดาห์'),
+ M07:tr('Compare 26-week returns with the S&P 500 on matching dates.','เทียบผลตอบแทน 26 สัปดาห์กับ S&P 500 โดยใช้วันเดียวกัน')+'<br>'+tr('Stock','หุ้น')+' '+date+' · S&P 500 '+(meta?.index?.lastGood||'—')
+ }
+ const failures={
+ Q02:tr('FCF was positive in only '+(fin?.[1]||[]).filter(n=>n>0).length+' of 5 years. All 5 must be positive.','เงินสดอิสระเป็นบวกเพียง '+(fin?.[1]||[]).filter(n=>n>0).length+' จาก 5 ปี ต้องเป็นบวกครบทั้ง 5 ปี'),
+ G01:tr('Revenue growth must reach 10%.','รายได้ต้องโตอย่างน้อย 10%')+' '+audit.rules[4][3],
+ G03:tr('Three-year revenue CAGR','รายได้โตเฉลี่ยทบต้น 3 ปี')+' '+audit.rules[6][3].split(' • ').pop()+' < 10%',
+ M01:tr('Close','ราคาปิด')+' $'+num(c)+' ≤ MA50 $'+num(ma)+'. '+tr('Recheck when the price closes above its updated average.','ประเมินใหม่เมื่อราคาปิดเหนือค่าเฉลี่ย 50 วัน ณ เวลานั้น'),
+ M05:tr('Weekly close','ราคาปิดสัปดาห์')+' $'+num(extra?.[4])+' ≤ '+tr('30-week average','ค่าเฉลี่ย 30 สัปดาห์')+' $'+num(extra?.[5]),
+ M07:tr('26-week return did not beat the S&P 500.','ผลตอบแทน 26 สัปดาห์ไม่ชนะ S&P 500')
+ }
+ const list=(ids,map)=>ids.map(id=>'<p><b>'+id+'</b>　'+map[id]+'</p>').join('')
+ const metrics=audit.coverage.map(({name,weight})=>'<div class="covrow"><span>'+name+'</span><meter aria-label="'+name+'" min="0" max="100" value="'+weight+'"></meter><b>'+weight+'%</b></div>').join('')
+ const main='<section class="assessment"><p>'+reason+'</p><div class="covbox"><b>'+tr('Evidence coverage','ความครบถ้วนของหลักฐาน')+'</b> <strong>'+coverage+'%</strong>'+
+ (low?'<p class="warn" role="status">⚠ '+tr('Limited evidence. At least one category is below 90%.','ข้อมูลยังน้อย มีด้านที่หลักฐานครอบคลุมต่ำกว่า 90%')+'</p>':'')+metrics+
+ '<p class="note">'+tr(known+' of '+weight+' weighted points can be checked. This includes failed checks and excludes the independent risk review. It does not predict returns or accuracy.', 'ตรวจได้ '+known+' จากน้ำหนักรวม '+weight+' คะแนน นับทั้งข้อที่ผ่านและไม่ผ่าน แยกการตรวจความเสี่ยงออกต่างหาก ตัวเลขนี้ไม่ใช่โอกาสกำไรหรือความแม่นยำ')+'</p></div>'+
+ (audit.blocks.length?'<h4>'+tr('What failed','เหตุผลที่ไม่ผ่าน')+'</h4>'+list(audit.blocks,failures):'')+
+ (short.length?'<p>'+tr('Cannot reach 7/10 even if all missing checks pass','แม้ข้อมูลที่ขาดผ่านทั้งหมดก็ยังไม่ถึง 7/10')+' · '+short.join(', ')+'</p>':'')+
+ (audit.rules[8][2]===true?'<p><b>M01 ✓</b> '+tr('Price is above MA50. This single positive signal cannot clear the screen.','ราคาปิดเหนือค่าเฉลี่ย 50 วัน ผ่านข้อนี้เพียงข้อเดียวยังไม่พอ')+'</p>':'')+
+ '<h4>'+tr('What to verify next','หลักฐานที่ต้องตรวจต่อ')+'</h4>'+list(audit.pending,detail)+
+ '<p class="note">'+tr('All five risk checks are pending. Each category needs ≥7/10, ≥90% coverage and every mandatory rule to pass.','ยังรอตรวจความเสี่ยงทั้ง 5 ด้าน แต่ละด้านต้องได้อย่างน้อย 7/10 มีหลักฐานครอบคลุม 90% ขึ้นไป และผ่านทุกข้อบังคับ')+'</p></section>'
+ return {headline,main,coverage,blocked,low}
+}
+let question=location.hash==='#decision'?2:0
+const versus=()=>['#rag-vs-kag','#decision'].includes(location.hash)
 function comparison(j){
  const tr=bilingual
  const [ticker,,, [prior,current],[date,close,,ma]]=data[j]
@@ -106,7 +149,7 @@ function comparison(j){
  tr('Did the cash left after investment improve?','เงินสดหลังหักเงินลงทุนดีขึ้นจากปีก่อนไหม?'),
  tr('Does the price trend justify a pass?','แนวโน้มราคาเพียงพอให้ผ่านเกณฑ์ไหม?')]
  const tabs=q.map((x,k)=>'<button aria-pressed="'+(k===question)+'" onclick="question='+k+';render();document.querySelectorAll(\'.topics button\')['+k+'].focus({preventScroll:true})">'+[tr('Cash','เงินสด'),tr('Change','เทียบปีก่อน'),tr('Decision','ตัดสินใจ')][k]+'</button>').join('')
- const audit=scan(j)
+ const audit=scan(j),report=decision(j,audit)
  const m=audit.rules.find(r=>r[0]==='M01')[2]
  const result=tr('Insufficient evidence','หลักฐานไม่พอ')
  const answer=(v,yes,no)=>v==null?result:v?yes:no
@@ -124,11 +167,12 @@ function comparison(j){
   follow=tr('Is the change temporary? Check the timing of capital purchases and customer payments in the next filing.','การเปลี่ยนแปลงนี้ชั่วคราวไหม? ตรวจจังหวะซื้อสินทรัพย์และการรับเงินจากลูกค้าในงบถัดไป')
  }else{
   rag=tr('On '+date+' the stock closed at $'+num(close)+'. Its 50-day average was $'+num(ma)+'. This describes a single trend signal.','วันที่ '+date+' หุ้นปิดที่ $'+num(close)+' ค่าเฉลี่ย 50 วันอยู่ที่ $'+num(ma)+' นี่เป็นสัญญาณแนวโน้มเพียงข้อเดียว')
-  trace='M01 · Close > MA50 → '+answer(m,tr('Pass','ผ่าน'),tr('Fail','ไม่ผ่าน'))+'<br>'+tr('Failed mandatory rules','ข้อบังคับที่ไม่ผ่าน')+' · '+(audit.blocks.join(', ')||'—')+'<br>'+tr('Missing mandatory evidence','ยังขาดหลักฐานบังคับ')+' · '+(audit.pending.join(', ')||'—')
-  conclusion=audit.blocks.length?tr('Required checks failed','มีข้อบังคับไม่ผ่าน'):tr('Wait for evidence','รอหลักฐาน')
-  follow=tr('Each category needs 7/10, at least 90% weighted coverage and all required checks. All five independent risk checks still need evidence.','แต่ละด้านต้องได้ 7/10 ครอบคลุมตามน้ำหนักอย่างน้อย 90% และผ่านทุกข้อบังคับ ยังต้องตรวจความเสี่ยงทั้งห้าด้าน')
+  trace=report.main
+  conclusion=report.headline
+  follow=''
+
  }
- return '<section class="versus"><small>'+ticker+' · '+current[0]+' · USD</small><h2>RAG vs KAG</h2><div class="chips topics">'+tabs+'</div><h3>'+q[question]+'</h3><div class="twocol"><article><small>RAG</small><h3>'+tr('Summarize the evidence','สรุปหลักฐาน')+'</h3>'+rag+'</article><article><small>KAG</small><h3>'+conclusion+'</h3><div class="formula">'+trace+'</div><p>'+follow+'</p></article></div><p class="note">'+same+' '+tr('These are worked examples, not live AI outputs or a benchmark. RAG can also use calculation tools. This KAG example makes the formulas and decision rules visible.','นี่คือตัวอย่างจากสูตรที่กำหนดไว้ ไม่ได้เรียก AI สดหรือวัดว่าใครเก่งกว่า RAG ใช้เครื่องมือคำนวณได้เช่นกัน ตัวอย่าง KAG นี้เปิดให้ตรวจสูตรและกฎได้')+'</p>'+evidencePanel(j)+'<a href="https://stockanalysis.com/stocks/'+ticker.toLowerCase()+'/history/" target="_blank" rel="noreferrer">Stock Analysis ↗</a></section>'
+ return '<section class="versus"><small>'+ticker+' · '+current[0]+' · USD</small><h2>RAG vs KAG</h2><div class="chips topics">'+tabs+'</div><h3>'+q[question]+'</h3><div class="twocol"><article><small>RAG</small><h3>'+tr('Summarize the evidence','สรุปหลักฐาน')+'</h3>'+rag+'</article><article><small>KAG</small><h3>'+conclusion+'</h3><div class="formula'+(question===2?' guidance':'')+'">'+trace+'</div><p>'+follow+'</p></article></div><p class="note">'+same+' '+tr('These are worked examples, not live AI outputs or a benchmark. RAG can also use calculation tools. This KAG example makes the formulas and decision rules visible.','นี่คือตัวอย่างจากสูตรที่กำหนดไว้ ไม่ได้เรียก AI สดหรือวัดว่าใครเก่งกว่า RAG ใช้เครื่องมือคำนวณได้เช่นกัน ตัวอย่าง KAG นี้เปิดให้ตรวจสูตรและกฎได้')+'</p>'+evidencePanel(j)+'<a href="https://stockanalysis.com/stocks/'+ticker.toLowerCase()+'/history/" target="_blank" rel="noreferrer">Stock Analysis ↗</a></section>'
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)})
 
@@ -168,7 +212,7 @@ function render(){
  const correct=f(b)>=0?0:1
  const summary=tr('Cash flow after investment','เงินสดหลังหักเงินลงทุน')
  const money=n=>!valid(n)?'—':(n<0?'−':'')+'$'+num(Math.abs(n))+'B'
- const audit=scan(i)
+ const audit=scan(i),report=decision(i,audit)
  if(![a[3],a[4],b[3],b[4]].every(valid)&&stage<4){
   card.innerHTML=title+'<h2>'+tr('Cash-flow evidence incomplete','หลักฐานกระแสเงินสดไม่ครบ')+'</h2>'+source+'<button onclick="stage=4;render()">'+tr('See rules','ดูผลกฎ')+'</button>'
   return
@@ -215,7 +259,7 @@ function render(){
  }
  if(stage===4){
  card.innerHTML=title+
- '<div class="example"><small>DECISION</small><h2 class="warn">'+(audit.blocks.length?'ไม่ผ่านข้อบังคับ '+audit.blocks.join(', '):'รอหลักฐาน')+'</h2><p>'+tr('Missing mandatory evidence','ข้อบังคับที่ขาดหลักฐาน')+' · '+(audit.pending.join(', ')||'—')+'</p>'+audit.coverage.map(o=>'<div class="line">'+o.name+' · '+tr('Coverage','ครอบคลุม')+' <b class="'+(o.weight<90?'warn':'')+'">'+o.weight+'% '+(o.weight<90?' < 90%':'')+'</b></div>').join('')+'<p>ตรวจได้ ' +audit.count+' จาก 15 กฎ คะแนนที่ขาดข้อมูลแสดงเป็นช่วง ต้องผ่านข้อบังคับ ได้อย่างน้อย 7/10 และมีหลักฐานครอบคลุมตามน้ำหนักอย่างน้อย 90% ทุกด้าน<p>ยังไม่ยืนยันทั้ง 5 ความเสี่ยง ได้แก่ บัญชี การเปลี่ยนกำไรเป็นเงินสด สภาพคล่อง การเพิ่มหุ้น และธรรมาภิบาล จึงยังไม่ผ่าน แม้บางกฎได้คะแนนเต็ม</p>FCF ไตรมาสเดียวใช้ตั้งคำถาม ยังสรุปคุณภาพระยะยาวไม่ได้</div>'+
+ '<div class="example"><small>DECISION</small><h2 class="warn">'+report.headline+'</h2>'+report.main+'</div>'+
  '<p class="note">'+tr('M07 compares the same closing sessions for stock and index. Use the last common session on or before the date 182 days earlier.','M07 เทียบหุ้นและดัชนีในวันเดียวกัน ใช้วันซื้อขายร่วมล่าสุดที่ไม่เกินวันย้อนหลัง 182 วัน')+'</p><h2>ผลตรวจจากหลักฐานจริง</h2><p class="note">แตะแต่ละด้านเพื่อดูกฎ ★ ต้องผ่าน ตัวเลขในวงเล็บคือน้ำหนัก ช่วงคะแนนรวมกรณีข้อมูลที่ขาดผ่านทั้งหมด</p>'+audit.html+'<p class="note">งบหน่วยพันล้าน USD • ราคาปิดตาม Stock Analysis ยังไม่ได้ยืนยันการปรับแตกหุ้นทุกช่วง • <a href="https://fred.stlouisfed.org/series/SP500">S&amp;P 500</a></p>'+
 
  '<div class="example accent"><b>'+tr('What to check next','หลักฐานที่ต้องตรวจต่อ')+'</b><p>'+tr('Check invested capital, debt and trailing earnings. Verify all five risk areas. Compare the next quarter’s operating cash and investment with this quarter.','ตรวจเงินลงทุน หนี้ กำไรย้อนหลัง และความเสี่ยงทั้งห้าด้าน เทียบเงินสดจากธุรกิจกับเงินลงทุนอีกครั้งเมื่องบไตรมาสหน้าออก')+'</p></div>'+source+

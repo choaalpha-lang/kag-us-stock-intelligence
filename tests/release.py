@@ -59,7 +59,11 @@ with sync_playwright() as p:
                 if k==0:
                     row=stocks[i][3][1]
                     assert f'{abs(row[3]-row[4]):.3f}' in t.inner_text('.formula')
-                if k==2:assert 'M01' in t.inner_text('.formula')
+                if k==2:
+                    assert 'M01' in t.inner_text('.formula')
+                    print(i,t.inner_text('.covbox strong'),t.inner_text('.twocol article:last-child h3'))
+                    assert t.locator('.covrow').count()==3
+                    assert t.locator('.covbox [role=status]').count()==1
                 if lang=='en':assert not re.search('[ก-๛]',t.inner_text('main'))
         t.click('a[href="#case"]')
         t.wait_for_selector('.outcome')

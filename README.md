@@ -45,3 +45,7 @@ A first impression and an evidence-based answer are recorded separately in memor
 The refresh uses the XNYS session calendar as a US market schedule proxy. It excludes the current session before 18:00 New York time, including early closures. A missing expected close suppresses momentum checks. Weekly measures use completed exchange weeks. As a fallback when no refresh runs, the browser suppresses prices older than four calendar days. Financial rules are suspended more than 150 days after the fiscal period ends. These freshness limits are demo settings. Source dates identify observations or filings, not download timestamps. A cached report may omit a newer filing. Check the SEC source before making decisions.
 
 Run `python3 tests/calendar_check.py` after installing the refresh dependencies. To test the UI, install Python Playwright and Chromium and run `python3 tests/release.py`. The browser test serves local assets from memory. It does not submit research inputs to external sites.
+
+## V1.5 · Evidence coverage
+
+[Decision view](https://choaalpha-lang.github.io/kag-us-stock-intelligence/#decision) shows the weight of known results, including failures, divided by the total possible rule weight (30). A warning appears if any category has less than 90% coverage. All mandatory checks, category thresholds and the separate risk review remain binding. This number has no calibrated relationship to forecast accuracy or future returns.
