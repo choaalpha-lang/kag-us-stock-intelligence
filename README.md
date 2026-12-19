@@ -1,4 +1,10 @@
-# KAG US Stock Intelligence
+# AlphaGraph
+
+![AlphaGraph](brand/social.png)
+
+**Connect the Dots. Challenge the Thesis. Discover Alpha.**
+
+[Brand assets](brand/) · US stock research with KAG-inspired case studies.
  
 [RAG vs KAG](https://choaalpha-lang.github.io/kag-us-stock-intelligence/#rag-vs-kag) — compare worked examples for cash coverage, year-over-year change and decision rules. Both sides use the same snapshot. No live model calls or performance claims.
 **[ดาวน์โหลดเดโม ZIP](https://github.com/choaalpha-lang/kag-us-stock-intelligence/archive/refs/heads/main.zip)** แล้วแตกไฟล์และเปิด `index.html` ในเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรมเพิ่ม

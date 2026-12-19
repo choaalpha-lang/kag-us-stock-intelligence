@@ -67,3 +67,12 @@
     }
   }
 }
+
+.ag-logo{display:block;width:clamp(188px,35vw,245px);height:auto;max-width:100%}
+.ag-tag{font-size:clamp(17px,2.7vw,22px);font-weight:650;letter-spacing:-.025em;line-height:1.4;margin:0 0 18px;text-wrap:balance}
+.ag-tag em{font-style:normal;color:#75f1bf}
+@media(max-width:640px){
+ nav .ag-logo{order:-1;margin-right:calc(100% - 190px)}
+ nav:has(.ag-logo){gap:5px}
+ nav .ag-logo+small{font-size:10px}
+}

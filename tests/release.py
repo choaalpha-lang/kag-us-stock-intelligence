@@ -19,11 +19,12 @@ with sync_playwright() as p:
         t=b.new_page(viewport={'width':width,'height':800})
         t.set_default_timeout(2000)
         t.on('pageerror',lambda e:errors.append(str(e)))
-        t.route('https://test.local/*',lambda route:route.fulfill(path=root/route.request.url.split('/')[-1]))
+        t.route('https://test.local/**',lambda route:route.fulfill(path=root/route.request.url.split('test.local/')[1]))
         def go(page):
             t.goto('https://test.local/'+page+'.html')
             assert t.get_attribute('html','lang')==lang
         def layout():
+            assert t.title().startswith("AlphaGraph") and t.locator(".ag-logo").evaluate("el=>el.naturalWidth>0")
             assert t.evaluate("document.documentElement.scrollWidth<=innerWidth"),(width,t.url)
             assert not errors,errors
         t.goto('https://test.local/index.html')

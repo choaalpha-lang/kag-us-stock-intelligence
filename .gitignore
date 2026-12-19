@@ -17,3 +17,7 @@
 !requirements.txt
 !tests/
 !tests/*.py
+
+!brand/
+!brand/*.png
+!brand/*.svg
