@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 import exchange_calendars as xc
 
-SYMBOLS = dict(zip("MSFT GOOGL META AMZN AAPL".split(), [789019, 1652044, 1326801, 1018724, 320193]))
+SYMBOLS = dict(zip("MSFT GOOGL META AMZN AAPL NVDA".split(), [789019, 1652044, 1326801, 1018724, 320193, 1045810]))
 NEW_YORK = ZoneInfo("America/New_York")
 SOURCE_ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError, IndexError, StopIteration, ArithmeticError)
 day = dt.date.fromisoformat
@@ -56,9 +56,9 @@ def financials(t, cik, today):
     payload = get(t, "sec", f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010}.json")
     require(int(payload["cik"]) == cik)
     g = payload["facts"]["us-gaap"]
-    tags = ["Revenues" if t == "GOOGL" else "RevenueFromContractWithCustomerExcludingAssessedTax",
+    tags = ["Revenues" if t in ("GOOGL", "NVDA") else "RevenueFromContractWithCustomerExcludingAssessedTax",
             "NetIncomeLoss", "NetCashProvidedByUsedInOperatingActivities",
-            "PaymentsToAcquireProductiveAssets" if t == "AMZN" else "PaymentsToAcquirePropertyPlantAndEquipment"]
+            "PaymentsToAcquireProductiveAssets" if t in ("AMZN", "NVDA") else "PaymentsToAcquirePropertyPlantAndEquipment"]
 
     def available(x):
         return (x["form"] in ("10-K", "10-Q") and x.get("start")

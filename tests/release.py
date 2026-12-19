@@ -11,7 +11,7 @@ for stock in stocks:
             terms=source[metric]['terms']
             assert len(terms) in (1,2) and all(t['url'].startswith('https://www.sec.gov/') for t in terms)
             assert terms[0]['usd']-sum(t['usd'] for t in terms[1:])==round(row[k]*1e9)
-print('Verified CFO and CapEx from all ten quarterly records')
+print('Verified CFO and CapEx from all quarterly records')
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=shutil.which('chromium'))
     errors=[]
@@ -30,7 +30,7 @@ with sync_playwright() as p:
         t.goto('https://test.local/index.html')
         assert t.get_attribute('html','lang')=='en'
         t.click('#languages [lang='+lang+']')
-        for i in range(5):
+        for i in range(len(stocks)):
             t.locator('#stocks button').nth(i).click()
             layout()
             t.locator('.outcome button').nth(i%3).press('Enter')
@@ -51,7 +51,7 @@ with sync_playwright() as p:
             if lang=='en':assert not re.search('[ก-๛]',t.inner_text('main'))
             t.click('main .go')
         t.click('.views:not(#markets) a[href="#rag-vs-kag"]')
-        for i in range(5):
+        for i in range(len(stocks)):
             t.locator('#stocks button').nth(i).click()
             for k in range(3):
                 t.locator('.topics button').nth(k).click()
@@ -135,11 +135,17 @@ with sync_playwright() as p:
     mobile.route('https://test.local/**',serve)
     mobile.on('pageerror',lambda error:errors.append(str(error)))
     mobile.set_default_timeout(3000)
-    for start,n in [('thai-banks',8),('case',5)]:
+    for start,n in [('thai-banks',8),('case',len(stocks))]:
         mobile.goto('https://test.local/index.html#'+start)
         mobile.wait_for_function('n=>document.querySelectorAll("#stocks button").length===n && !document.querySelector(".versus")',arg=n)
         mobile.locator('.views:not(#markets) a:last-child').tap()
         mobile.wait_for_selector('.versus .twocol')
         assert mobile.locator('#stocks button').count()==n
         assert not errors,errors
+    mobile.goto('https://test.local/index.html?stock=NVDA#case')
+    mobile.wait_for_selector('#stocks button[aria-pressed=true]:has-text("NVDA")')
+    mobile.locator('.views:not(#markets) a:last-child').tap()
+    mobile.wait_for_selector('.versus .twocol')
+    assert 'NVDA' in mobile.inner_text('.versus')
+    assert not errors,errors
     print('PASS touch with stale banks.js cache')

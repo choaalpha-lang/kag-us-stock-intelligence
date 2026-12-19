@@ -263,7 +263,7 @@ const dictionary={
  "รายการที่ไม่ผ่านหรือขาดหลักฐาน": "Failed or missing checks",
  "หมายถึงไม่มี": "means none",
  "เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG": "Choose a stock to see how KAG works",
- "เทียบหุ้น 5 ตัว": "Compare 5 stocks",
+ "เทียบหุ้น 6 ตัว": "Compare 6 stocks",
  "ลองเทียบ RAG กับ KAG": "Compare RAG and KAG",
  "กลับไปเทียบ RAG กับ KAG": "Compare RAG and KAG",
  "ค่าเฉลี่ย 50 วัน": "the 50-day average",

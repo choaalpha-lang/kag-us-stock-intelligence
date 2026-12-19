@@ -38,18 +38,20 @@ html[lang=en] .dual [lang=th],html[lang=th] .dual [lang=en]{display:none}
 <div class="views"><a href="#case"><span class="dual"><span lang="en">US stocks</span><span lang="th">หุ้นสหรัฐ</span></span></a><a href="#thai-banks"><span class="dual"><span lang="en">Thai banks</span><span lang="th">ธนาคารไทย</span></span></a><a href="#rag-vs-kag">RAG vs KAG</a></div><div id="markets" class="views" hidden><a href="#rag-vs-kag"><span class="dual"><span lang="en">US stocks</span><span lang="th">หุ้นสหรัฐ</span></span></a><a href="#rag-vs-kag-th"><span class="dual"><span lang="en">Thai banks</span><span lang="th">ธนาคารไทย</span></span></a></div><div id="intro">เลือกหุ้นจริง 1 ตัว แล้วลองคิดตาม KAG</div>
 <div class="chips" id="stocks" style="margin-top:10px"></div>
 <main id="card" aria-live="polite"></main>
-<footer><a href="compare.html">เทียบหุ้น 5 ตัว</a><a href="screen.html">ประเมินเองแบบเต็ม</a><button id="reset">เริ่มใหม่ ↺</button></footer>
+<footer><a href="compare.html">เทียบหุ้น 6 ตัว</a><a href="screen.html">ประเมินเองแบบเต็ม</a><button id="reset">เริ่มใหม่ ↺</button></footer>
 <footer><p>เปรียบเทียบไตรมาสเดียวกันปีก่อน • ราคาปิดตามวันที่แสดง • กรณีศึกษาเพื่อเรียนรู้ ยังไม่ผ่านการทดสอบย้อนหลังและไม่ใช่คำแนะนำซื้อขาย</p></footer>
-<script src="banks.js?v=b17af00a00"></script><script src="market.js"></script><script src="evidence.js?v=8dc1f6b6b5"></script><script>
+<script src="banks.js?v=b17af00a00"></script><script src="market.js?v=nvda"></script><script src="evidence.js?v=8dc1f6b6b5"></script><script>
 
-const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple']
-const checks=['รายได้จาก Cloud จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน']
+const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple','NVIDIA']
+const checks=['รายได้จาก Cloud จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน','ความต้องการ GPU สำหรับศูนย์ข้อมูลจะช่วยให้กระแสเงินสดจากการดำเนินงานเติบโตต่อเนื่องได้หรือไม่']
 function price(j){
  const t=data[j][0],[day,c,prev,ma]=data[j][4]||[]
  if(![c,ma].every(v=>valid(v)&&v>0))return '<p>'+day+' · '+bilingual('Price or MA50 unavailable','รอราคาหรือ MA50')+'</p>'
  return '<p><b>'+t+' · $'+num(c)+' ('+pct(rate(c,prev))+')</b><br>ราคาปิด USD '+day+' เทียบวันก่อนหน้า<br>'+(c>ma?'สูงกว่า':c<ma?'ต่ำกว่า':'เท่ากับ')+'ค่าเฉลี่ย 50 วัน ($'+num(ma)+') · <a href="https://stockanalysis.com/stocks/'+t.toLowerCase()+'/history/" target="_blank" rel="noreferrer">ที่มา ↗</a></p>'
 }
-let i=2,stage=0,risk=1,guess=null,review=null
+const requestedStock=new URLSearchParams(location.search).get('stock')
+const requestedIndex=data.findIndex(([symbol])=>symbol===requestedStock)
+let i=requestedIndex<0?2:requestedIndex,stage=0,risk=1,guess=null,review=null
 const valid=Number.isFinite
 const pct=x=>valid(x)?(x>0?'+':'')+x.toFixed(1)+'%':'—'
 const num=x=>valid(x)?x.toFixed(2):'—'
@@ -273,7 +275,7 @@ function render(){
  const breakEven=b[4]-b[3]
  card.innerHTML=title+'<h2>'+tr('What would change the picture?','อะไรจะเปลี่ยนมุมมองได้?')+'</h2>'+
  '<div class="example accent">'+(breakEven>0?tr('At unchanged CapEx, operating cash must rise by ','ถ้าเงินลงทุนเท่าเดิม เงินสดจากธุรกิจต้องเพิ่มอีก '):tr('At unchanged CapEx, operating cash could fall by ','ถ้าเงินลงทุนเท่าเดิม เงินสดจากธุรกิจลดลงได้อีก '))+'<b>'+money(Math.abs(breakEven))+'</b>'+tr(' to reach zero FCF. This scenario holds investment fixed.',' เพื่อให้ FCF เท่ากับศูนย์ เป็นสถานการณ์สมมติ')+'</div>'+
- '<details open><summary>ลองท้าทายข้อสรุป 4 มุม</summary><p><b>Bull</b> · '+tr(['Can cloud revenue fund data center investment?','When could infrastructure investment generate sufficient revenue?','Can AI spending generate enough additional ad revenue to cover its cost?','How long can AWS and retail cash flow support investment?','How do working capital and tax payments affect cash flow?'][i],checks[i]+'?')+'</p><p><b>Bear</b> · ถ้ารายได้ชะลอ บริษัทลดการลงทุนได้เร็วแค่ไหน?</p><p><b>Auditor</b> · '+tr('Net income was '+money(b[2])+' and operating cash flow was '+money(b[3])+'. What explains the gap?', 'กำไรสุทธิ '+money(b[2])+' เทียบกับ CFO '+money(b[3])+' ส่วนต่างมาจากรายการใด?')+'</p><p><b>Risk</b> · เงินสดสำรองพอชำระหนี้ที่จะครบกำหนดหรือไม่?</p></details>'+
+ '<details open><summary>ลองท้าทายข้อสรุป 4 มุม</summary><p><b>Bull</b> · '+tr(['Can cloud revenue fund data center investment?','When could infrastructure investment generate sufficient revenue?','Can AI spending generate enough additional ad revenue to cover its cost?','How long can AWS and retail cash flow support investment?','How do working capital and tax payments affect cash flow?','Can demand for data center GPUs sustain operating cash flow growth?'][i],checks[i]+'?')+'</p><p><b>Bear</b> · ถ้ารายได้ชะลอ บริษัทลดการลงทุนได้เร็วแค่ไหน?</p><p><b>Auditor</b> · '+tr('Net income was '+money(b[2])+' and operating cash flow was '+money(b[3])+'. What explains the gap?', 'กำไรสุทธิ '+money(b[2])+' เทียบกับ CFO '+money(b[3])+' ส่วนต่างมาจากรายการใด?')+'</p><p><b>Risk</b> · เงินสดสำรองพอชำระหนี้ที่จะครบกำหนดหรือไม่?</p></details>'+
 
  go('Check the decision rules','ตรวจเกณฑ์ตัดสิน')
  }
@@ -306,4 +308,4 @@ new MutationObserver(focusStep).observe(card,{childList:true})
 function advance(){stage=(stage+1)%6;risk=1;render();window.scrollTo(0,0)}
 reset.onclick=()=>{if(bankView()||thaiComparison()){bankTopic=1;bankIndex=0;bankAnswers=[];bankMove(0);return}question=0;guess=review=null;i=2;stage=0;render();window.scrollTo(0,0)}
 render()
-</script><script src="language.js?v=ebeb237780"></script></body></html>
+</script><script src="language.js?v=ff160f7f03"></script></body></html>

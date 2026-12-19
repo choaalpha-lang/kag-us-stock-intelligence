@@ -11,7 +11,7 @@
 
 [เปิด Case-based Evaluation](https://choaalpha-lang.github.io/kag-us-stock-intelligence/) เลือกหุ้นและลองตอบว่าเงินสดจากธุรกิจเพียงพอสำหรับการลงทุนหรือไม่ จากนั้นตรวจงบ เชื่อมโยงตัวเลข เจาะข้อค้นพบ ท้าทายข้อสรุป และตรวจเกณฑ์ตัดสิน ผลทดลองโมเดลเดิมเก็บไว้ใน [experiment.js](experiment.js) และ [benchmark.py](benchmark.py) เพื่อการตรวจสอบย้อนหลัง
 
-เปิด index.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN และ AAPL จาก SEC 10-Q และ 10-K รายไตรมาส พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
+เปิด index.html เพื่อทดลองจัดอันดับ MSFT, GOOGL, META, AMZN, AAPL และ NVDA จาก SEC 10-Q และ 10-K รายไตรมาส พร้อมลิงก์งบรายบริษัท ใช้ PaymentsToAcquirePropertyPlantAndEquipment ยกเว้น AMZN ใช้ PaymentsToAcquireProductiveAssets รายชื่อเลือกเพื่อการศึกษา ไม่มีการประเมินผ่านครบทุกเกณฑ์
 
 เปิด screen.html ในเบราว์เซอร์เพื่อคัดกรองหุ้นสหรัฐทีละบริษัท ใช้งานออฟไลน์ได้ กรอกข้อมูลจาก SEC งบการเงิน และข้อมูลตลาดที่ตรวจสอบเอง พร้อม URL และวันที่เผยแพร่ ห้ามใส่ข้อมูลส่วนบุคคล ลิงก์ที่มี token หรือข้อมูลพอร์ต แอปไม่จัดเก็บหรือส่งข้อมูลที่กรอก เบราว์เซอร์อาจจำข้อมูลแบบฟอร์มได้
 

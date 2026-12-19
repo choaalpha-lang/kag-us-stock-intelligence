@@ -2,7 +2,7 @@
 <title>AlphaGraph · Compare US Stocks</title>
 <link rel="icon" type="image/svg+xml" href="brand/icon.svg">
 <link rel="apple-touch-icon" href="brand/icon.png">
-<meta name="description" content="Connect the Dots. Challenge the Thesis. Discover Alpha. Explore five US stocks through SEC filings, market data and transparent screening rules.">
+<meta name="description" content="Connect the Dots. Challenge the Thesis. Discover Alpha. Explore six US stocks through SEC filings, market data and transparent screening rules.">
 <meta property="og:title" content="AlphaGraph · Compare US Stocks">
 <meta property="og:description" content="Connect the Dots. Challenge the Thesis. Discover Alpha.">
 <meta property="og:type" content="website">
@@ -27,23 +27,24 @@ section,article{min-width:0}
 <p>US EQUITIES　/　SEC　/　QUARTERLY</p>
 <h1><span class="dual"><span lang="en">How fast is revenue growing?</span><span lang="th">รายได้โตแค่ไหน?</span></span><br><b>เหลือเงินสดเท่าไร?</b></h1>
 <p>ลองเรียงตามรายได้ แล้วเปลี่ยนเป็นกระแสเงินสดอิสระ (FCF) ดูว่าใครขึ้นมาเป็นอันดับหนึ่งหลังหักเงินลงทุน</p>
-<main><section><small>01 / RESEARCH SHORTLIST</small><h2>5 บริษัทเทคโนโลยีสหรัฐ</h2>
+<main><section><small>01 / RESEARCH SHORTLIST</small><h2><span class="dual"><span lang="en">6 US technology companies</span><span lang="th">6 บริษัทเทคโนโลยีสหรัฐ</span></span></h2>
 <header><button id=sales>รายได้ YoY ↓</button><button id=cash>FCF USD ↓</button></header>
 <p><span class="dual"><span lang="en">Rankings use actual results. Changing a scenario only affects the selected company’s simulation.</span><span lang="th">อันดับใช้ผลประกอบการจริง การปรับสมมติฐานเปลี่ยนเฉพาะผลจำลองของบริษัทที่เลือก</span></span></p><div id=list></div>
 <p>รายได้เป็น % เทียบไตรมาสเดียวกันปีก่อน ส่วน FCF เป็นพันล้าน USD • สีส้มหมายถึงค่าติดลบ</p>
-<strong>ทั้ง 5 ชื่อยังรอตรวจหลักฐาน</strong><p>เลือกกรณีศึกษามาเปรียบเทียบ ยังไม่มีผลประเมินครบทั้ง Quality, Growth, Momentum และความเสี่ยงอิสระ 5 ด้าน</p></section>
+<strong><span class="dual"><span lang="en">All six companies still need evidence review</span><span lang="th">ทั้ง 6 ชื่อยังรอตรวจหลักฐาน</span></span></strong><p>เลือกกรณีศึกษามาเปรียบเทียบ ยังไม่มีผลประเมินครบทั้ง Quality, Growth, Momentum และความเสี่ยงอิสระ 5 ด้าน</p></section>
 <article id=detail aria-live=polite></article></main>
 <footer>ข้อมูลย้อนหลังจาก SEC Company Facts • ไตรมาสเทียบช่วงเดียวกันปีก่อน • FCF = CFO − เงินสดที่จ่ายลงทุนในสินทรัพย์ ใช้ยอดซื้อก่อนหักเงินขายสินทรัพย์ จึงอาจต่างจาก FCF ที่บริษัทประกาศ ข้อมูลปัดเศษหลังคำนวณ • ไม่มีราคาสดหรือคำสั่งซื้อขาย • ยังไม่ได้ทดสอบย้อนหลัง</footer>
-<script src="market.js"></script><script src="evidence.js"></script><script>
+<script src="market.js?v=nvda"></script><script src="evidence.js"></script><script>
 
-const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple']
+const names=['Microsoft','Alphabet','Meta Platforms','Amazon','Apple','NVIDIA']
 const dual=(en,th)=>'<span class="dual"><span lang="en">'+en+'</span><span lang="th">'+th+'</span></span>'
 const checks=[
  dual('Can cloud operations generate enough cash to fund data centers?','ธุรกิจคลาวด์จะสร้างเงินสดได้ทันการลงทุนในศูนย์ข้อมูลหรือไม่?'),
  dual('When will infrastructure spending generate enough additional revenue?','การลงทุนในโครงสร้างพื้นฐานจะสร้างรายได้เพิ่มเพียงพอเมื่อไร?'),
  dual('Can AI generate enough additional ad revenue to cover its cost?','เงินลงทุนด้าน AI จะช่วยเพิ่มรายได้โฆษณาได้คุ้มต้นทุนหรือไม่?'),
  dual('How long can cash from AWS and retail support continued investment?','กระแสเงินสดจาก AWS และค้าปลีกจะรองรับการลงทุนต่อเนื่องได้แค่ไหน?'),
- dual('How do changes in working capital and taxes paid affect cash flow?','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน?')
+ dual('How do changes in working capital and taxes paid affect cash flow?','เงินทุนหมุนเวียนและภาษีจ่ายส่งผลต่อเงินสดมากแค่ไหน?'),
+ dual('Can demand for data center GPUs sustain operating cash flow growth?','ความต้องการ GPU สำหรับศูนย์ข้อมูลจะช่วยให้กระแสเงินสดจากการดำเนินงานเติบโตต่อเนื่องได้หรือไม่?')
 ]
 const finite=Number.isFinite
 const diff=(x,y)=>finite(x)&&finite(y)?x-y:null
